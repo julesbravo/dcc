@@ -1,0 +1,61 @@
+# Dungeon Crawler Carl · Floor One
+
+![Carl and Princess Donut charging through the dungeon](playtest/assets/title.png)
+
+You went outside to get the cat. Now you’re fighting goblins in your underwear.
+
+An unofficial, single-player arcade game based on Matt Dinniman’s *Dungeon Crawler Carl*. Play Carl through a prologue and three stages with Princess Donut at your heels. The first floor has 22 encounters, three bosses and a dozen achievements. Expect strong language, pixel blood and Floor One spoilers.
+
+[Report a bug](https://github.com/julesbravo/dcc/issues) · [Contribute code or art](CONTRIBUTING.md) · [Credits and licensing](NOTICES.md)
+
+## Run it locally
+
+Use Node.js 22.24.0 and npm. From the repository root, run the following commands.
+
+```sh
+cd playtest
+npm ci
+npm run build
+npm start
+```
+
+Open [the game on localhost](http://127.0.0.1:5186/). For offline play, open **Dungeon Crawler Carl.html** from the repository root after building. Best scores, unlocked stages and sound preferences stay in the current browser and origin. Reloading ends the current run.
+
+## Controls
+
+| Action | Keyboard | Touch |
+| --- | --- | --- |
+| Start or skip a scene | Enter | Tap Start or Skip |
+| Move | WASD or arrow keys | Left D-pad |
+| Punch combo | Hold J | Hold Attack |
+| Kick | Left or right + J | Move sideways + Attack |
+| Jump | Space | Jump |
+| Flying kick | Space then J | Slide from Jump to Attack |
+| Throw a bomb | K | Bomb |
+| Pause | Escape or P | Pause |
+| Retry after defeat | Enter or R | Retry |
+
+Line up your feet with the enemy’s. Break crates for health and bombs. If you go down, retry the encounter and keep your score. Turn a phone sideways for a bigger view.
+
+## Website and checks
+
+Run these commands from `playtest/`.
+
+| Command | What it does |
+| --- | --- |
+| `npm test` | Checks combat, progression, saves and controls |
+| `npm run build:site` | Builds the offline game, homepage and public files in `dist/` |
+| `npm run check:site` | Runs the tests, builds the site and checks the Cloudflare package locally |
+| `npm run preview:site` | Serves the built site at [127.0.0.1:8787](http://127.0.0.1:8787/) |
+| `npm run test:site` | Checks the running preview in Chrome with desktop and mobile layouts |
+| `node build.mjs --test` | Builds a separate local copy for the browser tests in `qa/` |
+
+The game uses Phaser and JavaScript. Most gameplay changes belong in [src](playtest/src). The [art packer](playtest/tools/art.mjs) processes the PNG sheets, and [the site builder](playtest/tools/site.mjs) stages only public assets. The game runs entirely in the browser and needs no API key or player account.
+
+GitHub Actions tests pull requests and pushes to `main` with read-only access. The Cloudflare Workers Builds configuration uses `playtest` as its root, `npm test && npm run build:site` as the build command and `npx wrangler deploy` as the production command. Only the maintainer deploys the main branch. Forks can run the checks locally without a Cloudflare account. If you host a fork, change the deployment name, domain and project links first.
+
+## Help draw the dungeon
+
+I used AI to build the game and create the initial artwork. I’m looking for artists who want to replace the generated sprites and backgrounds with hand-drawn pixel art. A good first project is [the standard goblin’s walk cycle](CONTRIBUTING.md#first-art-task--give-the-goblin-a-new-walk). Playtesters can help by reporting missed hits, awkward movement or controls that get in the way.
+
+The original game code is available under the [MIT license](LICENSE). The [notices](NOTICES.md) explain how the art, underlying story, dependencies and fonts are handled.

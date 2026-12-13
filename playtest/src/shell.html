@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Dungeon Crawler Carl • Floor One</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Arcade;src:url(data:font/woff2;base64,@@font@@) format('woff2');font-display:block}
+@font-face{font-family:Talk;src:url(data:font/woff2;base64,@@talk@@) format('woff2');font-display:block}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#070a18;color:#ffe6aa}
+body{display:grid;place-items:center;overflow:hidden;font:12px Arcade,monospace}
+main{width:min(100vw,177.777778vh);aspect-ratio:16/9;position:relative}
+canvas{width:100%!important;height:100%!important;image-rendering:pixelated;display:block;outline:0}
+#loading{position:absolute;top:50%;width:100%;text-align:center;line-height:2}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@@touchCSS@@
+</style>
+</head>
+<body>
+<div id="arcade">
+<main id="game" aria-label="Dungeon Crawler Carl. Floor One. Single player arcade game." aria-describedby="controls">
+<div id="loading">OPENING THE DUNGEON...</div>
+<p class="sr-only" id="controls">Press Enter to start or skip a scene. Use WASD or arrows to move, J to attack, K to throw a bomb and Space to jump. Escape pauses and shows the controls. M toggles sound.</p>
+<div id="status" aria-live="polite" class="sr-only"></div>
+</main>
+@@touchHTML@@
+</div>
+<!--
+@@license@@
+-->
+<script>@@phaser@@</script>
+<script>window.ART=@@art@@</script><script>@@game@@</script>
+</body>
+</html>

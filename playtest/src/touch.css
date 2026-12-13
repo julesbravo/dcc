@@ -1,0 +1,108 @@
+/* Cover the margins and loading screen before touch detection runs. */
+html,body,#arcade,#game,canvas,#touch,#pad,#touch button {touch-action:none}
+html,body {overscroll-behavior:none}
+
+/* Keep the 16:9 canvas intact. Use the side margins for thumbs on wide phones. */
+body.touch {
+  --vh:100vh;
+  --w:calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right));
+  --h:calc(var(--vh) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  --pad:clamp(132px,min(var(--w) * .235,var(--h) * .415),204px);
+  --edge:clamp(12px,2.5vw,42px);
+  --bottom:clamp(10px,4vh,40px);
+  height:var(--vh);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent;
+}
+@supports (height:100dvh) {body.touch{--vh:100dvh}}
+.touch #arcade {position:relative;width:var(--w);height:var(--h);display:grid;place-items:center}
+.touch main {width:min(var(--w),var(--h) * 16 / 9)}
+#touch {position:absolute;inset:0;pointer-events:none}
+#touch [hidden] {display:none!important}
+#touch svg {display:block;fill:currentColor;shape-rendering:crispEdges;pointer-events:none}
+#touch .symbols {position:absolute;width:0;height:0}
+#touch button {
+  appearance:none;
+  padding:0;border:0;margin:0;
+  background:none;color:#fff5cc;
+  font:20px/1 Talk,monospace;
+  pointer-events:auto;
+  cursor:pointer;
+}
+#touch button>* {pointer-events:none}
+#touch .tools {position:absolute;top:6px;right:8px;display:flex;gap:7px}
+#touch .tools button,#menu-keys button {
+  display:flex;align-items:center;justify-content:center;
+  min-width:46px;height:46px;padding:0 10px;
+  background:#100b28cc;
+  border:2px solid #bdb6e495;
+  box-shadow:inset 0 -4px #51416c80;
+  border-radius:6px;
+}
+#touch .tools svg {width:22px;height:22px}
+#touch [data-action=mute][aria-pressed=false] .quiet,
+#touch [data-action=mute][aria-pressed=true] .loud {display:none}
+#touch .tools button:active,#touch #menu-keys button:active {background:#573668;color:#ffcf44}
+#pad,#actions {display:none;position:absolute;width:var(--pad);height:var(--pad);bottom:var(--bottom)}
+#pad {left:var(--edge);color:#fff5e2;pointer-events:auto;opacity:.77}
+#pad svg {width:100%;height:100%}
+#pad.active {opacity:1}
+#pad .pressed {color:#59f3ed;stroke:#59f3ed;stroke-width:2px}
+#actions {right:var(--edge)}
+#actions button {
+  position:absolute;aspect-ratio:1;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  letter-spacing:.025em;
+  text-shadow:0 2px #0a061d,1px 0 #0a061d,-1px 0 #0a061d;
+  font-size:clamp(14px,var(--pad) * .105,22px);
+  opacity:.84;
+}
+#actions [data-action=attack] {width:54%;right:0;bottom:6%;color:#ffd459}
+#actions [data-action=jump] {width:44%;left:0;bottom:0;color:#68fff2}
+#actions [data-action=special] {width:41%;right:30%;top:-2%;color:#ff8a92}
+#actions .cap {position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#actions .icon {width:40%;height:40%;margin-bottom:2%;filter:drop-shadow(0 2px #110926)}
+#actions button.pressed {transform:translateY(2px) scale(.96);opacity:1;z-index:1}
+#actions button.pressed .cap {filter:brightness(1.5)}
+#actions button.pressed span {color:white}
+#touch[data-screen=play] :is(#actions,#pad) {display:block}
+#menu-keys {display:none}
+@media (min-aspect-ratio:6/5) {
+  #pad,#actions {transition:opacity .12s}
+  #touch[data-near=left] #pad {opacity:.51}
+  #touch[data-near=left] #pad.active {opacity:.68}
+  #touch[data-near=right] #actions {opacity:.68}
+}
+
+/* With room below the picture, place the controls on a separate lower deck. */
+@media (max-aspect-ratio:6/5) {
+  body.touch {
+    --pad:clamp(116px,min(40vw,var(--h) * .25),210px);
+    --edge:clamp(10px,4.5vw,74px);
+    --bottom:clamp(10px,3vh,36px);
+    background:linear-gradient(#08071b,#1c1434 65%,#090922);
+  }
+  .touch #arcade {height:min(var(--h),var(--w) * .5625 + var(--pad) + var(--h) * .26)}
+  .touch main {
+    position:absolute;bottom:calc((100% - var(--w) * .5625 + var(--pad)) / 2);
+    box-shadow:0 3px #51416c,0 -3px #51416c,0 9px #09071d,0 -9px #09071d;
+  }
+  #touch .tools {top:max(4px,(100% - var(--w) * .5625 - var(--pad)) / 2 - 68px);right:var(--edge)}
+  #touch[data-screen=title]::before {
+    content:"Rotate for a wider view";
+    position:absolute;left:var(--edge);top:max(17px,(100% - var(--w) * .5625 - var(--pad)) / 2 - 55px);
+    font:clamp(16px,4.7vw,22px) Talk;color:#bdb6e4;
+  }
+  #touch:not([data-screen=play]) #menu-keys {
+    position:absolute;right:var(--edge);bottom:var(--bottom);
+    width:var(--pad);height:var(--pad);
+    display:flex;flex-direction:column;gap:12px;justify-content:center;
+  }
+  #touch[data-nav] #pad {display:block}
+  #touch #menu-keys button {font:clamp(10px,2.8vw,14px) Arcade;height:clamp(48px,7vh,66px)}
+  #touch #menu-keys [data-action=accept] {color:#ffcf44;border-color:#ffcf44;box-shadow:inset 0 -4px #a86631a3}
+  #touch:not([data-nav]) #menu-keys {width:min(72vw,350px);right:50%;transform:translateX(50%)}
+}

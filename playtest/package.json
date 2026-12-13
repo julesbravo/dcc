@@ -1,0 +1,28 @@
+{
+  "name": "dungeon-crawler-carl-floor-one",
+  "private": true,
+  "license": "MIT",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:site": "node build.mjs && node tools/site.mjs",
+    "preview:site": "wrangler dev --local --ip 127.0.0.1 --port 8787",
+    "check:site": "npm test && npm run build:site && wrangler deploy --dry-run --outdir .cache/cf-dryrun",
+    "test:site": "node qa/site.mjs",
+    "publish:site": "node tools/cloudflare.mjs publish",
+    "start": "node server.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@fontsource/jersey-10": "^5.3.1",
+    "@fontsource/press-start-2p": "5.3.1",
+    "phaser": "4.3.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.3",
+    "playwright-core": "^1.66.0",
+    "sharp": "^0.35.6",
+    "wrangler": "4.173.1"
+  }
+}
