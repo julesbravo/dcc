@@ -7,10 +7,11 @@
   "scripts": {
     "build": "node build.mjs",
     "build:site": "node build.mjs && node tools/site.mjs",
-    "preview:site": "wrangler dev --local --ip 127.0.0.1 --port 8787",
-    "check:site": "npm test && npm run build:site && wrangler deploy --dry-run --outdir .cache/cf-dryrun",
+    "preview:site": "wrangler pages dev --ip 127.0.0.1 --port 8787",
+    "check:site": "npm test && npm run build:site",
     "test:site": "node qa/site.mjs",
     "publish:site": "node tools/cloudflare.mjs publish",
+    "verify:site": "node tools/cloudflare.mjs verify",
     "start": "node server.mjs",
     "test": "node --test"
   },

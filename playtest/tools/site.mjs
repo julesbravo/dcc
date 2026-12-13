@@ -13,7 +13,12 @@ const fontDir='node_modules/@fontsource/'
 const files=new Map()
 const add=async(path,source)=>files.set(path,await readFile(source))
 files.set('play/index.html',game)
-for(const file of ['index.html','site.css','404.html','_headers'])await add(file,'site/'+file)
+for(const file of ['site.css','404.html','_headers'])await add(file,'site/'+file)
+const revision=process.env.CF_PAGES_COMMIT_SHA||process.env.GITHUB_SHA||''
+const release=/^[0-9a-f]{40}$/.test(revision)
+  ? '<a href="https://github.com/julesbravo/dcc/commit/'+revision+'">Build '+revision.slice(0,7)+'</a>'
+  : ''
+files.set('index.html',Buffer.from((await readFile('site/index.html','utf8')).replace('<!-- release-link -->',release)))
 for(const key of ['jersey-10','press-start-2p']){
   await add(key+'.woff2',fontDir+key+'/files/'+key+'-latin-400-normal.woff2')
   await add(key+'-license.txt',fontDir+key+'/LICENSE')

@@ -6,7 +6,7 @@ You went outside to get the cat. Now you’re fighting goblins in your underwear
 
 An unofficial, single-player arcade game based on Matt Dinniman’s *Dungeon Crawler Carl*. Play Carl through a prologue and three stages with Princess Donut at your heels. The first floor has 22 encounters, three bosses and a dozen achievements. Expect strong language, pixel blood and Floor One spoilers.
 
-[Report a bug](https://github.com/julesbravo/dcc/issues) · [Contribute code or art](CONTRIBUTING.md) · [Credits and licensing](NOTICES.md)
+[Play Floor One](https://dcc.julesbravo.com/play/) · [How to play](https://dcc.julesbravo.com/#how-to-play) · [Report a bug](https://github.com/julesbravo/dcc/issues) · [Contribute code or art](CONTRIBUTING.md) · [Credits and licensing](NOTICES.md)
 
 ## Run it locally
 
@@ -45,17 +45,17 @@ Run these commands from `playtest/`.
 | --- | --- |
 | `npm test` | Checks combat, progression, saves and controls |
 | `npm run build:site` | Builds the offline game, homepage and public files in `dist/` |
-| `npm run check:site` | Runs the tests, builds the site and checks the Cloudflare package locally |
+| `npm run check:site` | Runs the tests and builds the static release with file and size checks |
 | `npm run preview:site` | Serves the built site at [127.0.0.1:8787](http://127.0.0.1:8787/) |
 | `npm run test:site` | Checks the running preview in Chrome with desktop and mobile layouts |
 | `node build.mjs --test` | Builds a separate local copy for the browser tests in `qa/` |
 
 The game uses Phaser and JavaScript. Most gameplay changes belong in [src](playtest/src). The [art packer](playtest/tools/art.mjs) processes the PNG sheets, and [the site builder](playtest/tools/site.mjs) stages only public assets. The game runs entirely in the browser and needs no API key or player account.
 
-GitHub Actions tests pull requests and pushes to `main` with read-only access. The Cloudflare Workers Builds configuration uses `playtest` as its root, `npm test && npm run build:site` as the build command and `npx wrangler deploy` as the production command. Only the maintainer deploys the main branch. Forks can run the checks locally without a Cloudflare account. If you host a fork, change the deployment name, domain and project links first.
+GitHub Actions tests pull requests and pushes to `main` with read-only access. Cloudflare Pages independently runs `npm test && npm run build:site` from `playtest/` on pushes to `main`. Only `dist/` is published. Preview deployments are off. A fork can run the checks without a Cloudflare account. To host your own fork, change the project name, domain and project links.
 
 ## Help draw the dungeon
 
-I used AI to build the game and create the initial artwork. I’m looking for artists who want to replace the generated sprites and backgrounds with hand-drawn pixel art. A good first project is [the standard goblin’s walk cycle](CONTRIBUTING.md#first-art-task--give-the-goblin-a-new-walk). Playtesters can help by reporting missed hits, awkward movement or controls that get in the way.
+I used AI to build the game and create the initial artwork. I’m looking for artists who want to replace the generated sprites and backgrounds with hand-drawn pixel art. A good first project is [the standard goblin’s walk cycle](CONTRIBUTING.md#goblin-walk-cycle). Playtesters can help by reporting missed hits, awkward movement or controls that get in the way.
 
 The original game code is available under the [MIT license](LICENSE). The [notices](NOTICES.md) explain how the art, underlying story, dependencies and fonts are handled.

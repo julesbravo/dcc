@@ -11,7 +11,7 @@ You can help by testing a fight, improving the code or drawing a sprite. Check [
 
 Code contributions use the [MIT license](LICENSE). If you contribute art, tell us how to credit you and which license applies to your original work. See [credits and licensing](NOTICES.md). Please leave book files, scans and assets taken from other games out of issues and pull requests.
 
-## First art task · Give the goblin a new walk
+## Goblin walk cycle
 
 The first two rows of [gang.png](playtest/assets/gang.png) contain the standard goblin. Keep the image dimensions and the other two rows intact. Number cells from zero, left to right, across four columns.
 

@@ -34,6 +34,7 @@ try{
     const shot=(what,fullPage=false)=>page.screenshot({path:'.cache/screens/site-'+browser.browserType().name()+'-'+kind+'-'+what+'.png',fullPage})
     await page.goto('/')
     await page.evaluate(()=>document.fonts.ready)
+    assert.equal(await page.locator('.links a[href="https://github.com/julesbravo/dcc/issues"]').count(),1)
     assert.doesNotMatch(await page.locator('meta[name=viewport]').getAttribute('content'),/maximum-scale|user-scalable/)
     const control=page.locator('.controls')
     assert.equal(await control.getAttribute('data-mode'),mobile?'touch':'keys')
