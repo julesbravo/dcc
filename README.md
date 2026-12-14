@@ -62,7 +62,7 @@ The game uses Phaser and JavaScript. Most gameplay changes belong in [src](playt
 
 GitHub Actions tests pull requests and pushes to `main` with read-only access. Cloudflare Pages runs `npm test && npm run build:site` from `playtest/` and publishes only `dist/`. Pushes to `main` update production. Every other branch in this repository gets a preview on push, even before a pull request opens.
 
-To test a pull request, open the branch link in Cloudflare’s PR comment. It follows the latest successful build. Sign in through Cloudflare Access, then open `/play/` and use the separate preview password. Keep passwords out of PRs and comments.
+To test a pull request, open the branch link in Cloudflare’s PR comment. It follows the latest successful build. Sign in through Cloudflare Access, then open `/play/` and use the usual playtest password. Keep passwords out of PRs and comments.
 
 Pull requests from forks run the GitHub checks without a Cloudflare preview. To host your own fork, change the project name, domain and project links.
 
@@ -76,7 +76,7 @@ Anyone with the link can read and reuse the shared password. Keep it out of publ
 
 To use the shared password locally, copy [playtest/.env.sample](playtest/.env.sample) to `playtest/.env` if that file doesn't already exist. Set `PLAYTEST_PASSWORD` to at least 14 characters and run `npm run build:site` from `playtest/`. Local builds and browser tests for localhost and the official site read this Git-ignored file. An explicit environment variable takes priority. Without a configured password, local builds generate one in `playtest/.cache/preview-password`.
 
-Cloudflare Pages requires its own `PLAYTEST_PASSWORD` secret of at least 14 characters. To rotate it, change the secret, rebuild, verify access, then update the approval DM in Dyno and your local file. Previous builds retain their original access settings. Never commit the password.
+Set `PLAYTEST_PASSWORD` to the same value of at least 14 characters in both the Production and Preview environments on Cloudflare Pages. Only push trusted code to this repository, since branch builds can read the preview secret. To rotate it, update both secrets, rebuild, verify access, then update the approval DM in Dyno and your local file. Previous builds retain their original access settings. Never commit the password.
 
 ## Optional writing reference
 
