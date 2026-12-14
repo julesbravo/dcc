@@ -7,6 +7,8 @@ description: Maintain the Dungeon Crawler Carl fan homepage, public controls, ar
 
 Work in `playtest/`. Keep the site free to play without sign-in. The homepage explains the game, and `/play/` opens it. Keep the large game payload out of the initial homepage load.
 
+When writing in-world copy or choosing its tone, use a relevant book in `.agents/resources/books/` at the repository root if available. Otherwise, follow the dialogue and achievements in `src/story.js` and `src/awards.js`. Write original copy and keep instructions and credits straightforward.
+
 ## Edit the correct surface
 
 - **Home** — Use `site/index.html` and `site/site.css`. Keep the Play link, keyboard and touch instructions, content warning, GitHub Issues feedback and art contribution links easy to find. Preserve keyboard focus, browser zoom and reduced motion. Gesture suppression belongs inside the game.

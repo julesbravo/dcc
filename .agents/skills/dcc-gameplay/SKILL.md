@@ -7,6 +7,8 @@ description: Plan, implement or review Dungeon Crawler Carl gameplay decisions i
 
 Use these as the current design decisions. A new explicit design request can change them. For proposals, explain what the player will see and the tradeoff for pacing, controls or fairness. For implementation, trace the affected path from input to outcome and test it. Paths below start in `playtest/`.
 
+Before writing dialogue, narration or achievements, or choosing a writing style, check `.agents/resources/books/` at the repository root. If a relevant book is available, use a comparable scene to check character voice, pacing and humor. Write original lines and keep the book out of commits and builds. If no book is available, use `src/story.js` and `src/awards.js` as references.
+
 ## Protect the arcade loop
 
 - Carl is the sole fighter. Donut trails, turns, jumps and reacts without taking damage, blocking movement or deciding a loss. The guild gives her a voice and tiara. Playable Donut, Mongo, mana and character selection are future ideas.
