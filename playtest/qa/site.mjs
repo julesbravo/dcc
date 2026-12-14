@@ -12,8 +12,8 @@ const sha=bytes=>createHash('sha256').update(bytes).digest('hex')
 const gameHash=sha(await readFile('../Dungeon Crawler Carl.html'))
 const local=['127.0.0.1','localhost','[::1]'].includes(new URL(base).hostname)
 const trusted=local||base==='https://dcc.julesbravo.com'
-const password=(trusted?await configuredPassword(process.env):process.env.PLAYTEST_PASSWORD?.trim())||
-  (local?(await readFile('.cache/preview-password','utf8')).trim():'')
+const configured=trusted?await configuredPassword(process.env):process.env.PLAYTEST_PASSWORD?.trim()
+const password=configured||(local?(await readFile('.cache/preview-password','utf8')).trim():'')
 const invite='https://discord.gg/ydv2H4cYEg'
 const safari=process.env.BROWSER==='webkit'
 const browser=safari?await webkit.launch():await chromium.launch({channel:'chrome'})
@@ -127,6 +127,38 @@ try{
     await waitStatus('^pause$')
     await page.goBack()
     await page.locator('nav').waitFor()
+    if(local){
+      await page.evaluate(()=>sessionStorage.removeItem('dcc.playtest'))
+      const downloads=()=>urls.filter(url=>url.pathname.endsWith('game.bin')).length
+      const previous=downloads()
+      await page.goto('/play/?from=dm&pw=%20#intro')
+      await page.locator('input:enabled').waitFor()
+      assert.equal(page.url(),base+'/play/?from=dm#intro')
+      assert.equal(await input.getAttribute('aria-invalid'),null)
+      await page.goto('/play/?from=dm#pw=expired')
+      await page.locator('[aria-invalid=true]').waitFor()
+      assert.equal(page.url(),base+'/play/?from=dm')
+      await page.goto('/play/?pw=wrong&pw=again&from=dm#intro')
+      await page.locator('[aria-invalid=true]').waitFor()
+      assert.equal(page.url(),base+'/play/?from=dm#intro')
+      assert.equal(await input.inputValue(),'')
+      assert.equal(downloads(),previous)
+    }
+    // Exercise real links only with the auto-generated local preview password.
+    // Never put a configured or live password into a navigation URL or test log.
+    if(local&&!configured){
+      await page.goto('/')
+      const link=mobile?'/play/#pw=':'/play/?pw='
+      await page.goto(link+encodeURIComponent(password))
+      await waitStatus('^title$')
+      assert.ok(page.url()===base+'/play/')
+      assert.equal(urls.filter(u=>u.searchParams.get('pw')===password).length,mobile?0:1)
+      assert.ok(await page.evaluate(pw=>!JSON.stringify(sessionStorage).includes(pw),password))
+      await page.reload()
+      await waitStatus('^title$')
+      await page.goBack()
+      await page.locator('nav').waitFor()
+    }
     assert.ok(urls.every(u=>u.origin===base))
     assert.deepEqual(errors,[])
     await page.close()

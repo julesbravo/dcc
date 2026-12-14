@@ -60,6 +60,10 @@ GitHub Actions tests pull requests and pushes to `main` with read-only access. C
 
 The site builder compresses and encrypts the game with a fresh AES-GCM key for each build. The password unlocks that key in the browser. Refreshing the tab keeps the current build unlocked using session storage. The source and offline build remain available to contributors.
 
+For an approved tester, send a private link like `https://dcc.julesbravo.com/play/#pw=YOUR_PASSWORD`. Replace the placeholder with the URL-encoded playtest password. The fragment stays in the browser. The query form `/play/?pw=YOUR_PASSWORD` also works, but the initial request can expose it in server logs. Both forms remove the password from the address bar and try it automatically. An invalid password leaves the form ready for another attempt.
+
+Anyone with the link can read and reuse the shared password. Keep it out of public channels, issues and pull requests.
+
 To use the shared password locally, copy [playtest/.env.sample](playtest/.env.sample) to `playtest/.env` if that file doesn't already exist. Set `PLAYTEST_PASSWORD` to at least 14 characters and run `npm run build:site` from `playtest/`. Local builds and browser tests for localhost and the official site read this Git-ignored file. An explicit environment variable takes priority. Without a configured password, local builds generate one in `playtest/.cache/preview-password`.
 
 Cloudflare Pages requires its own `PLAYTEST_PASSWORD` secret of at least 14 characters. To rotate it, change the secret, rebuild, verify access, then update the approval DM in Dyno and your local file. Previous builds retain their original access settings. Never commit the password.
