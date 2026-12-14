@@ -11,17 +11,17 @@ const session='dcc.playtest'
 function takeInvitePassword(){
   const url=new URL(location.href)
   const fragment=new URLSearchParams(url.hash.slice(1))
-  const password=fragment.get('pw')??url.searchParams.get('pw')
-  if(password===null)return ''
-
-  // Clean the current history entry even for invalid links and unlocked tabs.
-  if(url.searchParams.has('pw'))url.searchParams.delete('pw')
-  if(fragment.has('pw')){
+  const password=fragment.get('pw')
+  // Scrub accidental query passwords without using them to unlock the game.
+  const hasQueryPassword=url.searchParams.has('pw')
+  if(password===null&&!hasQueryPassword)return ''
+  if(hasQueryPassword)url.searchParams.delete('pw')
+  if(password!==null){
     fragment.delete('pw')
     url.hash=fragment.toString()
   }
   history.replaceState(history.state,'',url)
-  return password.trim()
+  return password?.trim()??''
 }
 
 function ready(message){

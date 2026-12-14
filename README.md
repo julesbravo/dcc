@@ -60,7 +60,7 @@ GitHub Actions tests pull requests and pushes to `main` with read-only access. C
 
 The site builder compresses and encrypts the game with a fresh AES-GCM key for each build. The password unlocks that key in the browser. Refreshing the tab keeps the current build unlocked using session storage. The source and offline build remain available to contributors.
 
-For an approved tester, send a private link like `https://dcc.julesbravo.com/play/#pw=YOUR_PASSWORD`. Replace the placeholder with the URL-encoded playtest password. The fragment stays in the browser. The query form `/play/?pw=YOUR_PASSWORD` also works, but the initial request can expose it in server logs. Both forms remove the password from the address bar and try it automatically. An invalid password leaves the form ready for another attempt.
+For an approved tester, send a private link like `https://dcc.julesbravo.com/play/#pw=YOUR_PASSWORD`. Replace the placeholder with the URL-encoded playtest password. Only `#pw=` triggers automatic unlock. The browser keeps the fragment out of the HTTP request, and the page clears the password from the address bar before checking it. Blank or incorrect passwords leave the form ready for manual entry.
 
 Anyone with the link can read and reuse the shared password. Keep it out of public channels, issues and pull requests.
 

@@ -131,16 +131,17 @@ try{
       await page.evaluate(()=>sessionStorage.removeItem('dcc.playtest'))
       const downloads=()=>urls.filter(url=>url.pathname.endsWith('game.bin')).length
       const previous=downloads()
-      await page.goto('/play/?from=dm&pw=%20#intro')
-      await page.locator('input:enabled').waitFor()
+      await page.goto('/play/?pw=ignored&pw=again&from=dm#intro')
+      await page.locator('button[type=submit]:enabled').waitFor()
       assert.equal(page.url(),base+'/play/?from=dm#intro')
+      assert.equal(await input.getAttribute('aria-invalid'),null)
+      assert.equal(await input.inputValue(),'')
+      await page.goto('/play/?from=dm#pw=%20&section=intro')
+      await page.waitForURL(base+'/play/?from=dm#section=intro')
       assert.equal(await input.getAttribute('aria-invalid'),null)
       await page.goto('/play/?from=dm#pw=expired')
       await page.locator('[aria-invalid=true]').waitFor()
       assert.equal(page.url(),base+'/play/?from=dm')
-      await page.goto('/play/?pw=wrong&pw=again&from=dm#intro')
-      await page.locator('[aria-invalid=true]').waitFor()
-      assert.equal(page.url(),base+'/play/?from=dm#intro')
       assert.equal(await input.inputValue(),'')
       assert.equal(downloads(),previous)
     }
@@ -148,15 +149,17 @@ try{
     // Never put a configured or live password into a navigation URL or test log.
     if(local&&!configured){
       await page.goto('/')
-      const link=mobile?'/play/#pw=':'/play/?pw='
-      await page.goto(link+encodeURIComponent(password))
+      // Cover a fresh load and a hash change on an already open form.
+      if(mobile)await page.goto('/play/')
+      await page.goto('/play/#pw='+encodeURIComponent(password))
       await waitStatus('^title$')
       assert.ok(page.url()===base+'/play/')
-      assert.equal(urls.filter(u=>u.searchParams.get('pw')===password).length,mobile?0:1)
+      assert.ok(!urls.some(u=>u.href.includes(password)))
       assert.ok(await page.evaluate(pw=>!JSON.stringify(sessionStorage).includes(pw),password))
       await page.reload()
       await waitStatus('^title$')
       await page.goBack()
+      if(mobile)await page.goBack()
       await page.locator('nav').waitFor()
     }
     assert.ok(urls.every(u=>u.origin===base))
