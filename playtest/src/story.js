@@ -74,6 +74,17 @@ export const help=[
   ['ESC / P','Pause or resume'],
   ['M / F','Toggle sound or fullscreen']
 ]
+export const padHelp=[
+  ['STICK / D-PAD','Move and dodge between lanes'],
+  ['X (LEFT)','Punch. Hold to chain an uppercut.'],
+  ['LEFT / RIGHT + X','Kick through a crowd'],
+  ['A (BOTTOM)','Jump over low attacks'],
+  ['A THEN X','Flying kick'],
+  ['B (RIGHT)','Throw a bomb. Smash crates to refill.'],
+  ['A / B','Select or back. In scenes, next or skip.'],
+  ['START / MENU','Pause or resume'],
+  ['Y (TOP)','Toggle sound on the title or pause screen']
+]
 export const touchHelp=[
   ['D-PAD','Slide in any direction to move or dodge'],
   ['ATTACK','Hold to chain punches into an uppercut'],

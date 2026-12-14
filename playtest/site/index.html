@@ -51,7 +51,7 @@
         <h2>How to play</h2>
         <p class="pitch">New achievement! Why aren’t you wearing pants?</p>
         <p>You’re Carl. You went outside in your boxers to get your ex’s cat out of a tree. Then every building on Earth came down. The cat is now your boss.</p>
-        <p>Get Princess Donut to the stairs. She can’t take damage. She can criticize your technique. A solo run takes about 15–20 minutes on keyboard or touch, with 22 encounters including three bosses.</p>
+        <p>Get Princess Donut to the stairs. She can’t take damage. She can criticize your technique. A solo run takes about 15–20 minutes on keyboard, touch or gamepad, with 22 encounters including three bosses.</p>
         <p>Watch your feet. We certainly are. Line them up with a goblin’s to land a hit. Smash crates for food and bombs.</p>
         <p>Die? Retry with full health, three bombs and your score intact. Reloading ends the run. Your records and unlocked stages stay in this browser.</p>
         <div class="fight" aria-hidden="true">
@@ -60,7 +60,7 @@
           <img src="/goblin.webp" loading="lazy" alt="">
         </div>
       </div>
-      <div class="controls">
+      <div class="controls" data-mode="keys">
         <div class="switch" role="group" aria-label="Control scheme">
           <button type="button" aria-pressed="true" data-mode="keys">
             <svg viewBox="0 0 24 16" aria-hidden="true"><path fill-rule="evenodd" d="M0 0h24v16H0zm2 2v12h20V2zm2 2h2v2H4zm4 0h2v2H8zm4 0h2v2h-2zm4 0h4v2h-4zM4 7h2v2H4zm4 0h2v2H8zm4 0h2v2h-2zm4 0h4v2h-4zm-9 3h10v2H7z"/></svg>
@@ -70,19 +70,24 @@
             <svg viewBox="0 0 22 16" aria-hidden="true"><path fill-rule="evenodd" d="M0 1h22v14H0zm2 2v10h14V3zm16 4h2v2h-2z"/></svg>
             Touch
           </button>
+          <button type="button" aria-pressed="false" data-mode="pad">
+            <svg viewBox="0 0 24 16" aria-hidden="true"><path fill-rule="evenodd" d="M4 1h16v2h2v4h2v8h-5v-2h-2v-2H7v2H5v2H0V7h2V3h2zM5 4v2H3v2h2v2h2V8h2V6H7V4zm12 0v2h2V4zm-3 3v2h2V7zm6 0v2h2V7z"/></svg>
+            Gamepad
+          </button>
         </div>
         <dl>
-          <div><dt>Start</dt><dd><kbd>Enter</kbd></dd><dd>Tap to start</dd></div>
-          <div><dt>Move &amp; dodge</dt><dd><kbd>WASD</kbd> or <kbd>Arrows</kbd></dd><dd>Slide on the D-pad</dd></div>
-          <div><dt>Punch combo</dt><dd>Hold <kbd>J</kbd></dd><dd>Hold Attack</dd></div>
-          <div><dt>Kick</dt><dd>Left or right + <kbd>J</kbd></dd><dd>Left or right + Attack</dd></div>
-          <div><dt>Jump</dt><dd><kbd>Space</kbd></dd><dd>Tap Jump</dd></div>
-          <div><dt>Flying kick</dt><dd><kbd>Space</kbd> then <kbd>J</kbd></dd><dd>Slide from Jump to Attack</dd></div>
-          <div><dt>Throw a bomb</dt><dd><kbd>K</kbd></dd><dd>Bomb</dd></div>
-          <div><dt>Pause</dt><dd><kbd>Esc</kbd> or <kbd>P</kbd></dd><dd>Pause at top right</dd></div>
-          <div><dt>Skip cutscene</dt><dd><kbd>Enter</kbd></dd><dd>Skip</dd></div>
+          <div><dt>Start</dt><dd><kbd>Enter</kbd></dd><dd>Tap to start</dd><dd><kbd>A</kbd> or <kbd>Start</kbd></dd></div>
+          <div><dt>Move &amp; dodge</dt><dd><kbd>WASD</kbd> or <kbd>Arrows</kbd></dd><dd>Slide on the D-pad</dd><dd>Left stick or D-pad</dd></div>
+          <div><dt>Punch combo</dt><dd>Hold <kbd>J</kbd></dd><dd>Hold Attack</dd><dd>Hold <kbd>X</kbd></dd></div>
+          <div><dt>Kick</dt><dd>Left or right + <kbd>J</kbd></dd><dd>Left or right + Attack</dd><dd>Left or right + <kbd>X</kbd></dd></div>
+          <div><dt>Jump</dt><dd><kbd>Space</kbd></dd><dd>Tap Jump</dd><dd><kbd>A</kbd></dd></div>
+          <div><dt>Flying kick</dt><dd><kbd>Space</kbd> then <kbd>J</kbd></dd><dd>Slide from Jump to Attack</dd><dd><kbd>A</kbd> then <kbd>X</kbd></dd></div>
+          <div><dt>Throw a bomb</dt><dd><kbd>K</kbd></dd><dd>Bomb</dd><dd><kbd>B</kbd></dd></div>
+          <div><dt>Pause</dt><dd><kbd>Esc</kbd> or <kbd>P</kbd></dd><dd>Pause at top right</dd><dd><kbd>Start</kbd> or <kbd>Menu</kbd></dd></div>
+          <div><dt>Skip cutscene</dt><dd><kbd>Enter</kbd></dd><dd>Skip</dd><dd><kbd>B</kbd></dd></div>
         </dl>
-        <p class="hint">Turn your phone sideways. Donut insists.</p>
+        <p class="hint touch">Turn your phone sideways. Donut insists.</p>
+        <p class="hint pad">Press a button in the game to activate your controller. Prompts use Xbox labels. On PlayStation, A is Cross, X is Square and B is Circle.</p>
       </div>
     </section>
     <section id="about">

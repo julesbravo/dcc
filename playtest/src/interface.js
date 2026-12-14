@@ -1,7 +1,7 @@
 import {cream,red,aqua,gold,ink,lav,score} from './paint.js'
 import {battlefield,background,drawCarl,drawCat} from './world.js'
 import {stages,clamp,mod} from './stages.js'
-import {help,touchHelp} from './story.js'
+import {help,padHelp,touchHelp} from './story.js'
 import {awards} from './awards.js'
 import {cinema} from './cinema.js'
 
@@ -37,7 +37,10 @@ function title(d,r){
     const h=d.touch?35:24
     d.button(i,26,y-h/2,226,h)
   }
-  if(!d.touch)d.talk('ENTER  Select     M  Sound     F  Fullscreen',17,346,12,'#bcb8da','left')
+  if(!d.touch){
+    const hint=d.canPad?'     /     Press A on a controller':''
+    d.talk(d.pad?'A / START  Select     Y  Sound':'ENTER  Select     M  Sound     F  Fullscreen'+hint,17,346,12,'#bcb8da','left',r.saved?600:420)
+  }
   if(!r.saved)d.talk('Progress lasts this session only',622,348,12,cream,'right')
   if(r.pageTime<.27)d.alpha(1-r.pageTime/.27,()=>d.rect(0,0,640,360,ink))
 }
@@ -88,20 +91,21 @@ function stageSelect(d,r){
   d.text('BACK',181,298,10,n===4?gold:cream)
   if(n===4)d.arrow(143,297,6,gold)
   d.button(4,48,281,266,30)
-  d.talk(r.locked>0?'Finish the previous stage first, Crawler.':d.touch?'Tap an unlocked stage to play it on its own.':'Play a single stage    /    ENTER  Select    ESC  Back',320,333,16,r.locked?gold:lav)
+  const keys=d.pad?'A  Select    B  Back':'ENTER  Select    ESC  Back'
+  d.talk(r.locked>0?'Finish the previous stage first, Crawler.':d.touch?'Tap an unlocked stage to play it on its own.':'Play a single stage    /    '+keys,320,333,16,r.locked?gold:lav)
 }
 function helpPage(d,r){
   menuBack(d,r,6)
   d.panel(76,29,488,298)
   d.text('HOW TO PLAY',320,56,17,gold)
-  const lines=d.touch?touchHelp:help
+  const lines=d.touch?touchHelp:d.pad?padHelp:help
   for(let n=0;n<lines.length;n++){
     const [key,line]=lines[n],y=90+n*23
     if(!(n%2))d.rect(96,y-11,449,21,'#201c39')
     d.text(key,223,y+1,8,aqua,'right')
     d.talk(line,242,y,16,cream,'left',294)
   }
-  d.talk(d.touch?'Tap to go back':'ENTER   Back',320,308,16,gold)
+  d.talk(d.touch?'Tap to go back':d.pad?'B   Back':'ENTER   Back',320,308,16,gold)
   d.button(0,0,0,640,360)
 }
 function awardPage(d,r){
@@ -127,7 +131,7 @@ function awardPage(d,r){
     d.text(earned?name:'? ? ?',x+35,y+11,8,earned?gold:'#b5abd1','left',242)
     d.talk(earned?line:hint,x+35,y+26,14,earned?cream:'#a397c5','left',242)
   }
-  d.talk(d.touch?'Tap to go back':'ENTER    Back',320,335,16,gold)
+  d.talk(d.touch?'Tap to go back':d.pad?'B   Back':'ENTER    Back',320,335,16,gold)
   d.button(0,0,0,640,360)
 }
 function panel(d,r){
@@ -145,13 +149,13 @@ function panel(d,r){
           d.text(label,x,237,11,tag?aqua:cream)
           d.button(tag,x-65,212,130,49)
         }
-      }else d.talk('ENTER   Leave       ESC   Stay',320,245,17,gold)
+      }else d.talk(d.pad?'A   Leave       B   Stay':'ENTER   Leave       ESC   Stay',320,245,17,gold)
     }else if(d.touch){
       options(d,r,['RESUME','HOW TO PLAY','ACHIEVEMENTS','QUIT TO TITLE'],320,141,242,38)
     }else{
-      d.talk('J  Attack     K  Bomb     SPACE  Jump',320,127,15,aqua)
+      d.talk(d.pad?'X  Attack     B  Bomb     A  Jump':'J  Attack     K  Bomb     SPACE  Jump',320,127,15,aqua)
       options(d,r,['RESUME','HOW TO PLAY','ACHIEVEMENTS','QUIT TO TITLE'],320,155,222,26)
-      d.talk('M   Sound '+(r.audio.muted?'off':'on')+'      F   Fullscreen',320,264,14,lav)
+      d.talk((d.pad?'Y':'M')+'   Sound '+(r.audio.muted?'off':'on')+(d.pad?'      START   Resume':'      F   Fullscreen'),320,264,14,lav)
     }
   }else{
     d.panel(111,65,418,225,'#b45364')
@@ -181,7 +185,7 @@ function results(d,r){
     options(d,r,['PLAY AGAIN','STAGE SELECT','ACHIEVEMENTS','TITLE SCREEN'],428,252,239,26)
   }else {
     d.talk('Up next     '+stages[r.stage+1].name.toUpperCase(),427,266,20,gold)
-    d.talk(d.touch?'Tap to continue':'ENTER   Continue',427,300,16,cream)
+    d.talk(d.touch?'Tap to continue':d.pad?'A   Continue':'ENTER   Continue',427,300,16,cream)
     d.button(0,0,0,640,360)
   }
 }
@@ -218,7 +222,7 @@ function hud(d,r,b){
   if(b.room.chase)d.text('AUTO RUN',58,45,7,aqua,'left')
   else{
     for(let j=0;j<3;j++)d.alpha(j<p.bombs?1:.21,()=>d.prop(6,64+17*j,51,13))
-    d.text(d.touch?'BOMB':'K',d.touch?131:116,45,7,lav)
+    d.text(d.touch?'BOMB':d.pad?'B':'K',d.touch?131:116,45,7,lav)
   }
   const scoreX=d.touch?562:624
   d.text('SCORE',scoreX-1,17,8,gold,'right')
@@ -259,14 +263,17 @@ function hud(d,r,b){
     })
   }else if(b.room.chase&&!b.won){
     const crate=b.traps.some(o=>o.box&&o.x>p.x)
-    strip(d,b.clock<4.4?(d.touch?'Steer up or down. Jump the barriers!':'RUN!   Steer up or down. Press SPACE to jump.'):
-      crate?(d.touch?'Tap Attack to kick open crates.':'Press J to kick open crates.'):'Dodge or jump! Here comes the '+(b.stage?'Porkchop Express!':'Murder Dozer!'),336,gold)
+    const jump=d.pad?'A':'SPACE',hit=d.pad?'X':'J'
+    strip(d,b.clock<4.4?(d.touch?'Steer up or down. Jump the barriers!':'RUN!   Steer up or down. Press '+jump+' to jump.'):
+      crate?(d.touch?'Tap Attack to kick open crates.':'Press '+hit+' to kick open crates.'):'Dodge or jump! Here comes the '+(b.stage?'Porkchop Express!':'Murder Dozer!'),336,gold)
   }else if(b.tipTime>0&&(!b.boss||!r.notice||b.boss.dead)){
     const clue=b.boss&&!b.boss.dead&&b.tip===b.room.tip
     strip(d,(clue?'MORDECAI    ':'')+b.tip,b.boss&&!b.boss.dead?68:337,gold)
   }else if(!b.won){
     if(d.touch&&b.room.lesson===1)strip(d,t<5?'Slide the D-pad to move. Hold Attack to punch.':'Move left or right and tap Attack to kick.')
     else if(d.touch&&b.room.lesson===2)strip(d,t<7?'Tap Bomb to throw. Break crates to refill.':'Slide from Jump to Attack for a flying kick.')
+    else if(d.pad&&b.room.lesson===1)strip(d,t<5?'Left stick or D-pad to move    /    Hold X to punch':'Move left or right + X to kick    /    A to jump')
+    else if(d.pad&&b.room.lesson===2)strip(d,t<7?'B throws a bomb. Break crates for food and refills.':'Jump, then press X for a flying kick.')
     else if(b.room.lesson===1)strip(d,t<5?'WASD or arrows to move    /    Hold J to punch':'Move left or right + J to kick    /    SPACE to jump')
     else if(b.room.lesson===2)strip(d,t<7?'K throws a bomb. Break crates for food and refills.':'Jump, then press J for a flying kick.')
     else if(b.room.lesson===3&&t<6)strip(d,'Watch for !    Dodge up or down to avoid attacks.')
