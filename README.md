@@ -68,6 +68,10 @@ To use the shared password locally, copy [playtest/.env.sample](playtest/.env.sa
 
 Cloudflare Pages requires its own `PLAYTEST_PASSWORD` secret of at least 14 characters. To rotate it, change the secret, rebuild, verify access, then update the approval DM in Dyno and your local file. Previous builds retain their original access settings. Never commit the password.
 
+## Optional writing reference
+
+If you own the *Dungeon Crawler Carl* EPUB, you can place it in `.agents/resources/books/` at the repository root. Create the folder if needed. Your agent can use the book to match the characters’ voices and comic timing when writing original dialogue and achievements. Git ignores everything in that folder.
+
 ## Help draw the dungeon
 
 I used AI to build the game and create the initial artwork. I’m looking for artists who want to replace the generated sprites and backgrounds with hand-drawn pixel art. A good first project is [the standard goblin’s walk cycle](CONTRIBUTING.md#goblin-walk-cycle). Playtesters can help by reporting missed hits, awkward movement or controls that get in the way.
