@@ -15,7 +15,7 @@
 body{margin:0;color:#dfdbea;background:var(--night);font:1.05rem/1.6 system-ui,sans-serif}
 a{color:inherit;text-underline-offset:4px}
 a:hover{color:var(--gold)}
-a:focus-visible,button:focus-visible{outline:3px solid var(--mint);outline-offset:5px}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-offset:5px}
 .skip{position:fixed;z-index:3;top:-100px;left:20px;background:var(--night);padding:12px}
 .skip:focus{top:12px}
 .wrap{width:min(91%,1160px);margin-inline:auto}
@@ -44,12 +44,14 @@ h1,.launch p,.fine p,dl,dd{margin:0}
   background:linear-gradient(#fff4ae 0 7%,#ffdf50 7% 49%,#ffcb31 49% 83%,#ff8b16 83% 91%,#a8341c 91%);
   clip-path:polygon(0 10px,5px 10px,5px 5px,10px 5px,10px 0,calc(100% - 10px) 0,calc(100% - 10px) 5px,calc(100% - 5px) 5px,calc(100% - 5px) 10px,100% 10px,100% calc(100% - 10px),calc(100% - 5px) calc(100% - 10px),calc(100% - 5px) calc(100% - 5px),calc(100% - 10px) calc(100% - 5px),calc(100% - 10px) 100%,10px 100%,10px calc(100% - 5px),5px calc(100% - 5px),5px calc(100% - 10px),0 calc(100% - 10px));
 }
-.play svg{width:1em;fill:currentColor}
+.launch .play{font-size:clamp(.8rem,1.35vw,1.17rem);padding:.75em 1.35em 1.05em;letter-spacing:-.035em}
+.play svg{width:2em;fill:currentColor}
+.play small{display:block;font:1.35em/1 var(--talk);letter-spacing:.02em;text-transform:none}
 .play:hover,.play:focus-visible{color:#251026;filter:brightness(1.17);transform:translateY(-2px)}
 .play:focus-visible{background:var(--mint)}
 .play:active{transform:translateY(3px)}
 .launch .spec{margin-top:.55em;color:var(--ink);font:clamp(1.07rem,1.85vw,1.6rem)/1 var(--talk);text-shadow:1px 2px 2px #090716}
-.spec span{font: .38em system-ui;color:var(--gold);vertical-align:middle;margin-inline:.45em}
+.spec strong{font-weight:400;color:var(--gold)}
 .sparks{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .sparks i{position:absolute;left:50%;top:50%;width:4px;height:5px;background:#ffdf64;box-shadow:0 0 6px #ff5a06}
 .sparks i:nth-child(2){left:43%;top:83%;animation-delay:-1s}
@@ -102,6 +104,20 @@ footer a{white-space:nowrap}
 .lost{display:grid;place-items:center;text-align:center;min-height:100svh;padding-inline:10px}
 .lost h1{margin-top:20px}
 .lost .play{margin-top:20px;font-size:clamp(.74rem,3vw,1rem)}
+.gate{width:min(100%,26rem);padding:32px 12px}
+.gate img{width:110px}
+.gate h1{font-size:clamp(1.15rem,4.5vw,1.55rem)}
+.gate p{margin:14px auto 22px;text-wrap:balance}
+.gate label{display:block;text-align:left;color:var(--ink);font:1.6rem/1.4 var(--talk)}
+.gate input{width:100%;border:2px solid #766898;background:#191430;padding:12px;font:inherit;color:var(--ink);caret-color:var(--mint)}
+.gate input[aria-invalid=true]{border-color:#ffb190}
+.gate .play{width:100%;border:0;cursor:pointer}
+.gate .play:disabled{cursor:wait;filter:saturate(.55);transform:none}
+.gate [role=status]{min-height:3.3em;margin:12px 0 0;color:var(--mint)}
+.gate [aria-invalid=true]~[role=status]{color:#ffb190}
+.gate a{color:var(--gold)}
+.gate a:hover{color:var(--mint)}
+.gate .home{display:block;color:var(--lilac);margin-top:16px;font-size:.93rem}
 @media(max-width:960px){
   .fine .wrap{flex-direction:column;text-align:center;gap:5px}
   .section{gap:4%}
@@ -112,7 +128,6 @@ footer a{white-space:nowrap}
   .fight{display:none}
   .overview p:last-of-type,.byline{margin-bottom:0}
   .status{display:none}
-  .launch:after{content:"Early access";display:block;margin-top:10px;font:1.18rem/1 var(--talk);color:var(--mint)}
   .sparks{height:56.28vw;bottom:auto}
   nav{min-height:58px;font-size:1.42rem}
   .brand{gap:6px;font-size:.74rem}
@@ -120,7 +135,8 @@ footer a{white-space:nowrap}
   .hero h1{mask-image:linear-gradient(#000 85%,transparent)}
   .launch{position:relative;width:100%;margin-top:-3%;padding-bottom:26px}
   .launch .spec{font-size:1.25rem}
-  .launch .play{font-size:clamp(.88rem,3.9vw,1.08rem);min-width:75%}
+  .launch .play{font-size:clamp(.8rem,3.9vw,1.08rem);min-width:min(80%,360px);max-width:96%}
+  .launch .spec{padding-inline:12px;text-wrap:balance}
   .fine .wrap{gap:9px}
   .fine p:first-child{max-width:320px;text-wrap:balance}
   .fine{font-size:1.15rem}

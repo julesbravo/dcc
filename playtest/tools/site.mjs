@@ -1,19 +1,23 @@
 // Build only the public, static release. Never serve the source tree.
 import {mkdir,readFile,readdir,writeFile,lstat} from 'node:fs/promises'
 import {fileURLToPath} from 'node:url'
-import {createHash} from 'node:crypto'
 import sharp from 'sharp'
 import {coverPath} from './art.mjs'
+import {buildPassword,protect} from './protect.mjs'
 
 process.chdir(fileURLToPath(new URL('..',import.meta.url)))
 const game=await readFile('../Dungeon Crawler Carl.html')
-const hash=createHash('sha256').update(game).digest('hex')
 if(!game.includes('window.ART=')||!game.includes('id="touch"')||!game.includes('if (false) window.cabinet = this;')||
    !game.subarray(-64).includes('</html>'))throw Error('Build the production game before publishing.')
 const fontDir='node_modules/@fontsource/'
 const files=new Map()
 const add=async(path,source)=>files.set(path,await readFile(source))
-files.set('play/index.html',game)
+const password=await buildPassword(process.env)
+const {release:metadata,body:encrypted}=await protect(game,password)
+const gate=(await readFile('site/unlock.html','utf8')).replace('@@release@@',JSON.stringify(metadata))
+files.set('play/index.html',Buffer.from(gate))
+files.set('play/game.bin',encrypted)
+for(const file of ['unlock.js','crypto.js'])await add('play/'+file,'site/'+file)
 for(const file of ['site.css','404.html','_headers'])await add(file,'site/'+file)
 const revision=process.env.CF_PAGES_COMMIT_SHA||process.env.GITHUB_SHA||''
 const release=/^[0-9a-f]{40}$/.test(revision)
@@ -36,7 +40,8 @@ for(const [name,sheet,i] of [['donut','court',6],['kick','strikes',6],['goblin',
   files.set(name+'.webp',await sprite.webp({lossless:true}).toBuffer())
 }
 for(const [name,body] of files){
-  if(body.length>25*1024**2||body.includes('NGROK_AUTHTOKEN')||body.includes('.env.dev')||body.includes('ngrok-free.dev'))
+  if(body.length>25*1024**2||body.includes('NGROK_AUTHTOKEN')||body.includes('.env.dev')||body.includes('ngrok-free.dev')
+    ||body.includes(password)||body.includes('window.ART='))
     throw Error('Unsafe or oversized output in '+name)
 }
 for(const dir of ['dist','dist/play']){
@@ -50,4 +55,4 @@ for(const dir of ['dist','dist/play']){
   }
 }
 for(const [name,body] of files)await writeFile('dist/'+name,body)
-console.log('Published files staged locally:',files.size,'• game SHA-256',hash)
+console.log('Published files staged locally:',files.size,'• game SHA-256',metadata.sha256)

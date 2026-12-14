@@ -6,7 +6,9 @@ You went outside to get the cat. Now you’re fighting goblins in your underwear
 
 An unofficial, single-player arcade game based on Matt Dinniman’s *Dungeon Crawler Carl*. Play Carl through a prologue and three stages with Princess Donut at your heels. The first floor has 22 encounters, three bosses and a dozen achievements. Expect strong language, pixel blood and Floor One spoilers.
 
-[Play Floor One](https://dcc.julesbravo.com/play/) · [How to play](https://dcc.julesbravo.com/#how-to-play) · [Report a bug](https://github.com/julesbravo/dcc/issues) · [Contribute code or art](CONTRIBUTING.md) · [Credits and licensing](NOTICES.md)
+[Join the Discord for early access](https://discord.gg/ydv2H4cYEg) · [How to play](https://dcc.julesbravo.com/#how-to-play) · [Report a bug](https://github.com/julesbravo/dcc/issues) · [Contribute code or art](CONTRIBUTING.md) · [Credits and licensing](NOTICES.md)
+
+Accept the rules in DCC Arcade and type `?playtest` in **#playtesting**. After approval, Dyno sends the link and password by DM. Allow server DMs and check Message Requests. Please keep both private.
 
 ## Run it locally
 
@@ -53,6 +55,12 @@ Run these commands from `playtest/`.
 The game uses Phaser and JavaScript. Most gameplay changes belong in [src](playtest/src). The [art packer](playtest/tools/art.mjs) processes the PNG sheets, and [the site builder](playtest/tools/site.mjs) stages only public assets. The game runs entirely in the browser and needs no API key or player account.
 
 GitHub Actions tests pull requests and pushes to `main` with read-only access. Cloudflare Pages independently runs `npm test && npm run build:site` from `playtest/` on pushes to `main`. Only `dist/` is published. Preview deployments are off. A fork can run the checks without a Cloudflare account. To host your own fork, change the project name, domain and project links.
+
+### Hosted playtest
+
+The site builder compresses and encrypts the game with a fresh AES-GCM key for each build. The password unlocks that key in the browser. Refreshing the tab keeps the current build unlocked using session storage. The source and offline build remain available to contributors.
+
+Local previews generate a separate password in the ignored `playtest/.cache/preview-password` file. Cloudflare Pages requires a production secret named `PLAYTEST_PASSWORD`. Use a strong, unique password of at least 14 characters. To rotate it, change the secret, rebuild, verify access, then update the approval DM in Dyno. Previous builds retain their original access settings. Never commit the password. Live QA checks the encrypted release by default and also tests unlocking and gameplay when the environment supplies the password.
 
 ## Help draw the dungeon
 

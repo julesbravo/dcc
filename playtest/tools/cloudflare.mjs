@@ -3,14 +3,11 @@
 import {execFileSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {setTimeout as sleep} from 'node:timers/promises'
-import {readFileSync} from 'node:fs'
-import {createHash} from 'node:crypto'
 
 process.chdir(fileURLToPath(new URL('..',import.meta.url)))
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim()
 const node=(...args)=>execFileSync(process.execPath,args,{stdio:'inherit'})
 const origin='https://dcc.julesbravo.com'
-const digest=b=>createHash('sha256').update(b).digest('hex')
 
 async function main(action){
   if(!['publish','verify'].includes(action))throw Error('Choose publish or verify.')
@@ -32,9 +29,8 @@ async function main(action){
   for(let attempt=0;attempt<48;attempt++){
     const response=await fetch(origin+'/',{signal:AbortSignal.timeout(12000),redirect:'manual'}).catch(()=>null)
     if(response?.ok&&(await response.text()).includes('https://github.com/julesbravo/dcc/commit/'+head+'"')){
-      const game=await fetch(origin+'/play/',{signal:AbortSignal.timeout(30000)})
-      if(!game.ok||digest(Buffer.from(await game.arrayBuffer()))!==digest(readFileSync('dist/play/index.html')))
-        throw Error('The live game does not match the local release. Check the Pages build.')
+      // Each build uses new encryption keys. QA checks both the release hash
+      // and the deployed ciphertext instead of comparing randomized files.
       node('qa/site.mjs',origin)
       console.log('Verified '+head.slice(0,7)+' at '+origin)
       return
