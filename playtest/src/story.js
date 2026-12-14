@@ -1,76 +1,87 @@
 // Timings are in seconds. Each entry is a short directed shot.
+// Short quotations and adapted dialogue from Matt Dinniman’s Dungeon Crawler Carl.
+// Chapter references follow the 2020 edition. The arcade run condenses events.
 export const scenes={
+  // Chapters 1–2
   snow:[
-    [2.5,'room','Seattle • 2:23 AM','One open window. One very bad idea.'],
-    [2.4,'tree','Carl','Donut! Get your furry ass back here!'],
-    [2.2,'catch','Carl','Gotcha. Now can we go back to be—'],
+    [2.5,'room','Seattle • 2:23 AM','I cracked the window for a smoke.'],
+    [2.4,'tree','Carl','Donut! Come on you little shit!'],
+    [2.2,'catch','Carl','Okay. Let’s get you back upstairs.'],
     [2.45,'collapse','',''],
-    [3.1,'portal','System AI','Welcome, survivors! It’s freezing out. We have stairs.'],
-    [2.8,'descend','Carl','Yeah. Okay. Hold on tight, Donut.']
+    [3.1,'portal','System AI','Your planet has been successfully seized. Have a great day.'],
+    [2.8,'descend','Carl','It’s warm down there. Stay with me, Donut.']
   ],
+  // Chapters 5 and 7, with Mordecai’s advice from chapter 25
   guild:[
-    [2.9,'guild','Mordecai','You brought a cat through a goblin ambush?'],
-    [2.35,'guild','Carl','Technically she brought me.'],
-    [3.2,'treat','Mordecai','Enhanced Pet Biscuit. I’d read the fine print before—'],
+    [2.9,'guild','Mordecai','You have a Legendary Pet Box!'],
+    [2.35,'guild','Carl','What the hell is an enhanced pet biscuit?'],
+    [3.2,'treat','Mordecai','The effects vary. Half of them are good.'],
     [2.1,'magic','',''],
-    [2.8,'princess','Princess Donut','CARL. Why does that rat have pants and you don’t?'],
-    [2.75,'facepalm','Mordecai','Oh, good. There are two of you now.'],
-    [3.35,'guild2','Mordecai','Watch the bosses. Every one of them gives something away.']
+    [2.8,'princess','Princess Donut','I heard everything you said to my manservant.'],
+    [2.75,'facepalm','Mordecai','I’m gonna have to start the tutorial all over.'],
+    [3.35,'guild2','Mordecai','One thing about bosses, kid. There will always be clues.']
   ],
+  // Chapter 11
   stockpile:[
-    [3.1,'fear','The Hoarder','¿Dónde estoy? ¿Me pueden ayudar?'],
-    [2.55,'easy','Carl','Easy. We’ll get you out of here.'],
-    [2.85,'gasp','Princess Donut','Carl. Something’s crawling out of her mouth.']
+    [3.1,'fear','The Hoarder','Ayúdame por favor. Por favor, tengo miedo.'],
+    [2.55,'easy','Carl','Shit, I think she’s a person.'],
+    [2.85,'gasp','Princess Donut','Carl, she’s coughing up cockroaches!']
   ],
+  // Chapter 24
   gym:[
-    [2.75,'flex','The Juicer','Bro. Be honest. Do I look small to you?'],
-    [2.5,'insult','Princess Donut','Well, your head certainly does.'],
-    [2.1,'bristle','Carl','Goddammit, Donut.']
+    [2.75,'flex','The Juicer','Bro. I need a spot, bro.'],
+    [2.5,'insult','Princess Donut','You have several, sweetheart. On your back.'],
+    [2.1,'bristle','Carl','Goddamnit, Donut.']
   ],
+  // Adapted from Carl’s recollection in chapter 12
   mercy:[
-    [3.2,'quiet','Carl','She was asking for help.'],
-    [3.4,'quiet','Princess Donut','I know, Carl. I heard her.'],
-    [2.6,'quiet','Carl','I hate this goddamn show.']
+    [3.2,'quiet','Carl','I didn’t understand a word she said.'],
+    [3.4,'quiet','Princess Donut','She was scared, Carl.'],
+    [2.6,'quiet','Carl','I understood that.']
   ],
+  // Chapter 15
   pass:[
-    [3,'pass','Princess Donut','The Goblin Pass says we’re welcome at the workshop.'],
-    [2.6,'pass','Carl','The guy with the bomb disagrees.']
+    [3,'pass','Princess Donut','I’m okay with killing goblins.'],
+    [2.6,'pass','Carl','We’re not going to kill the goblins.']
   ],
+  // The signs in chapters 2 and 21
   chopper:[
-    [2.8,'ride','Princess Donut','A sidecar? Finally, a suitable throne!'],
-    [2.85,'ride2','Carl','The brakes are decorative. Duck!']
+    [2.8,'ride','Princess Donut','“Stairs + People.” Do you think it’s a trap?'],
+    [2.85,'ride2','Carl','The last one said “Da Tutorial Guild.”']
   ],
+  // Chapter 22
   meadow:[
-    [3,'elder','Brandon','I’ve got a whole retirement home waiting on those stairs.'],
-    [3.35,'elder','Brandon','Last group went in. That thing rolled right over them.'],
-    [2.8,'promise','Carl','Get your people ready. We’ll clear a path.'],
-    [2.5,'promise','Princess Donut','We’re getting them ALL out, Carl.']
+    [3,'elder','Brandon','We got 250 residents out of Meadow Lark.'],
+    [3.35,'elder','Brandon','There are 38 of us here. I just can’t leave them.'],
+    [2.8,'promise','Carl','We’re going to get your people down those stairs.'],
+    [2.5,'promise','Princess Donut','And the thing guarding them, Carl?']
   ],
+  // Chapter 27
   finish:[
-    [3.25,'exit','Brandon','That’s the last chair. Everybody’s through.'],
-    [2.8,'stairs','Princess Donut','Would it kill them to install an elevator?'],
-    [2.85,'stairs','Carl','Don’t give them ideas.']
+    [3.25,'exit','Brandon','Thank you. I mean that. You too, Princess Donut.'],
+    [2.8,'stairs','Princess Donut','Of course, sweetheart.'],
+    [2.85,'stairs','Carl','I knew there was a good kitty in there somewhere.']
   ]
 }
 export const help=[
-  ['WASD / ARROWS','Move and dodge between lanes'],
-  ['J','Punch. Hold to chain an uppercut.'],
-  ['LEFT / RIGHT + J','Kick through a crowd'],
-  ['SPACE','Jump over low attacks'],
-  ['SPACE THEN J','Flying kick'],
+  ['WASD / ARROWS','Move in any direction. Dodge up or down.'],
+  ['J','Hold for a jab, cross and uppercut.'],
+  ['LEFT / RIGHT + J','Kick a mob back.'],
+  ['SPACE','Jump over low attacks and traps.'],
+  ['SPACE THEN J','A flying kick can bowl over a crowd.'],
   ['K','Hold to aim a bomb. Release to throw.'],
-  ['ENTER','Start, select or skip a scene'],
-  ['ESC / P','Pause or resume'],
-  ['M / F','Toggle sound or fullscreen']
+  ['ENTER','Start, select or skip a cutscene.'],
+  ['ESC / P','Pause or resume.'],
+  ['M / F','M toggles sound. F toggles fullscreen.']
 ]
 export const touchHelp=[
-  ['D-PAD','Slide in any direction to move or dodge'],
-  ['ATTACK','Hold to chain punches into an uppercut'],
-  ['MOVE + ATTACK','Move left or right to kick'],
-  ['JUMP','Leap over low attacks and obstacles'],
-  ['JUMP TO ATTACK','Slide between buttons for a flying kick'],
+  ['D-PAD','Slide to move. Dodge up or down.'],
+  ['ATTACK','Hold for a jab, cross and uppercut.'],
+  ['MOVE + ATTACK','Move left or right to kick a mob.'],
+  ['JUMP','Jump over low attacks and traps.'],
+  ['JUMP TO ATTACK','Slide your thumb for a flying kick.'],
   ['BOMB','Hold to aim. Release to throw.'],
-  ['TAP SCENE','Advance dialogue. Tap Skip to skip it all.'],
-  ['PAUSE','Tap the pause icon at the top right'],
-  ['SOUND','Tap the speaker on the pause screen']
+  ['TAP SCENE','Tap for the next line. Skip ends the scene.'],
+  ['PAUSE','Tap the pause icon at the top right.'],
+  ['SOUND','Tap the speaker on the title or pause screen.']
 ]
