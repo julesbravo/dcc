@@ -38,7 +38,7 @@ function title(d,r){
     d.button(i,26,y-h/2,226,h)
   }
   if(!d.touch)d.talk('ENTER  Select     M  Sound     F  Fullscreen',17,346,12,'#bcb8da','left')
-  if(!r.saved)d.talk('Session only',622,348,12,cream,'right')
+  if(!r.saved)d.talk('Progress lasts this session only',622,348,12,cream,'right')
   if(r.pageTime<.27)d.alpha(1-r.pageTime/.27,()=>d.rect(0,0,640,360,ink))
 }
 function options(d,r,labels,x,y,w,spacing=28){
@@ -80,7 +80,7 @@ function stageSelect(d,r){
     const art=[['props',2,117],['boss',0,146],['boss',8,147],['props',0,139]][n]
     d.shadow(459,243,83)
     d.sprite(art[0],art[1],458,242+sin(t*3)*2,art[2],-1,.5,n===3?-t*.27:0,n>r.data.unlocked?ink:'',.85)
-    d.text(['MURDER DOZER','THE HOARDER','THE JUICER','BALL OF SWINE'][n],460,266,10,cream)
+    d.text(['GOBLIN MURDER DOZER','THE HOARDER','THE JUICER','BALL OF SWINE'][n],460,266,10,cream)
   }else{
     drawCarl(d,{x:439,y:246,z:0,dir:-1},r.time,false,1.5)
     drawCat(d,{x:523,y:247,dir:-1,still:4},r.time,true,false,1.5)
@@ -88,7 +88,7 @@ function stageSelect(d,r){
   d.text('BACK',181,298,10,n===4?gold:cream)
   if(n===4)d.arrow(143,297,6,gold)
   d.button(4,48,281,266,30)
-  d.talk(r.locked>0?'Clear the previous stage to unlock this one.':d.touch?'Tap an unlocked stage to play.':'Play one unlocked stage    /    ENTER  Select    ESC  Back',320,333,16,r.locked?gold:lav)
+  d.talk(r.locked>0?'Finish the previous stage first, Crawler.':d.touch?'Tap an unlocked stage to play it on its own.':'Play a single stage    /    ENTER  Select    ESC  Back',320,333,16,r.locked?gold:lav)
 }
 function helpPage(d,r){
   menuBack(d,r,6)
@@ -137,8 +137,8 @@ function panel(d,r){
     d.panel(161,67,318,220)
     d.text('PAUSED',320,98,18,gold)
     if(mode==='confirm'){
-      d.talk('Leave this run?',320,148,24)
-      d.talk('Your unlocked stages will stay saved.',320,176,15,lav)
+      d.talk('End this run?',320,148,24)
+      d.talk('You keep the stages you’ve unlocked.',320,176,15,lav)
       if(d.touch){
         for(const [x,tag,label] of [[249,0,'LEAVE'],[391,'back','STAY']]){
           d.stepBox(x-62,215,124,43,tag?'#20424b':'#492654')
@@ -155,9 +155,9 @@ function panel(d,r){
     }
   }else{
     d.panel(111,65,418,225,'#b45364')
-    d.text('DOWN, NOT OUT',320,101,19,red)
-    d.talk(r.battle.room.tip||'Move between lanes when an enemy winds up.',320,137,17,cream,'center',385)
-    d.talk('Keep your score. Refill health and bombs.',320,165,16,aqua)
+    d.text('CRAWLER DOWN!',320,101,19,red)
+    d.talk(r.battle.room.tip||'Dodge up or down when you see the warning.',320,137,17,cream,'center',385)
+    d.talk('Retry with your score, full health and three bombs.',320,165,16,aqua)
     options(d,r,['RETRY FIGHT','TITLE SCREEN'],320,215,245,31)
   }
 }
@@ -165,7 +165,7 @@ function results(d,r){
   const end=r.screen==='result',floor=end&&!r.single
   menuBack(d,r,floor?8:6)
   d.text(floor?'FLOOR ONE CLEAR':'STAGE CLEAR',320,44,20,gold)
-  d.talk(floor?'The stairs are open. See you on Floor Two.':stages[r.stage].name.toUpperCase(),320,74,20,aqua)
+  d.talk(floor?'And the winner is, The Royal Court of Princess Donut!':stages[r.stage].name.toUpperCase(),320,74,20,aqua)
   d.shadow(145,262,82)
   drawCarl(d,{x:133,y:262,z:0,dir:1},r.time,false,1.62)
   drawCat(d,{x:215,y:264,dir:-1,still:4},r.time,r.stage!==0,sin(r.time*3)>.7,1.75)
@@ -249,18 +249,18 @@ function hud(d,r,b){
     d.poly(ink,x-31,121,x+13,121,x+13,111,x+44,136,x+13,161,x+13,151,x-31,151)
     d.poly(gold,x-28,124,x+16,124,x+16,118,x+38,136,x+16,154,x+16,148,x-28,148)
     d.talk('GO!',x-5,135,23,ink,'center',45,false)
-    if(!b.travel||b.stage===0)strip(d,'Move right to continue',337,aqua)
+    if(!b.travel||b.stage===0)strip(d,'Keep moving right, Crawler.',337,aqua)
   }else if(b.banner>0&&b.room.boss){
     d.alpha(clamp(b.banner*3,0,1),()=>{
       d.rect(0,113,640,80,'#0a061cd6')
       d.rect(0,113,640,2,red);d.rect(0,191,640,2,red)
-      d.text('BOSS BATTLE',320,134,9,red)
+      d.text('BOSS BATTLE!',320,134,9,red)
       d.text(b.boss.name.toUpperCase(),320,164,19,gold)
     })
   }else if(b.room.chase&&!b.won){
     const crate=b.traps.some(o=>o.box&&o.x>p.x)
-    strip(d,b.clock<4.4?(d.touch?'Steer up or down. Jump the barriers!':'RUN!   Steer up or down.   SPACE jumps the barriers.'):
-      crate?(d.touch?'Tap Attack to kick a crate open!':'J   Kick a crate open for health!'):'Change lanes or jump.   Keep ahead of the '+(b.stage?'ball!':'dozer!'),336,gold)
+    strip(d,b.clock<4.4?(d.touch?'Steer up or down. Jump the barriers!':'RUN!   Steer up or down. Press SPACE to jump.'):
+      crate?(d.touch?'Tap Attack to kick open crates.':'Press J to kick open crates.'):'Dodge or jump! Here comes the '+(b.stage?'Porkchop Express!':'Murder Dozer!'),336,gold)
   }else if(b.tipTime>0&&(!b.boss||!r.notice||b.boss.dead)){
     const clue=b.boss&&!b.boss.dead&&b.tip===b.room.tip
     strip(d,(clue?'MORDECAI    ':'')+b.tip,b.boss&&!b.boss.dead?68:337,gold)
@@ -281,7 +281,7 @@ function hud(d,r,b){
       const x=320,w=250
       d.stepBox(x-w/2,y-6,w,47,'#130c2bee')
       d.rect(x-w/2+3,y-6,w-6,1,gold)
-      d.text('NEW ACHIEVEMENT!  +250',x,y+4,7,gold)
+      d.text('NEW ACHIEVEMENT!  REWARD +250',x,y+4,7,gold)
       d.text(a.name,x,y+17,8,aqua,'center',w-8)
       d.talk(a.sub,x,y+31,13,cream,'center',w-10)
     })
