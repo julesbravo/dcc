@@ -14,7 +14,7 @@ function ready(message){
 }
 
 async function openGame(raw){
-  feedback.textContent='Opening the World Dungeon…'
+  feedback.textContent='Loading Floor One…'
   try{
     const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt'])
     const response=await fetch('/play/game.bin',{cache:'no-store'})
@@ -29,7 +29,7 @@ async function openGame(raw){
     document.close()
   }catch{
     try{sessionStorage.removeItem(session)}catch{}
-    ready('Floor One didn’t load. Check your connection and reload the page.')
+    ready('Couldn’t load the game. Check your connection and reload this page.')
   }
 }
 
@@ -45,7 +45,7 @@ form.addEventListener('submit',async event=>{
     raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:decode(release.wrapIV)},key,decode(release.wrapped))
   }catch{
     field.setAttribute('aria-invalid','true')
-    ready('Wrong password, Crawler. Try the one in your latest DM from Dyno.')
+    ready('That password didn’t work. Check your latest DM from Dyno and try again.')
     field.focus()
     field.select()
     return

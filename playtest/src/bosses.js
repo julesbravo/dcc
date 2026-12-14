@@ -152,7 +152,7 @@ export function bossBrain(b,e,dt){
       b.enter(a,'hit',.85)
     }
     b.cracking=false
-    b.tip='Kill the Tusklings. They’re blocking the stairs!'
+    b.tip='Clear the Tusklings to open the stairs!'
     b.tipTime=4
   }
 }

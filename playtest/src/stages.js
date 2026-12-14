@@ -23,34 +23,34 @@ export const floors=[{
   name:'Floor One',
   stages:[
     {name:'Wrong Turn',subtitle:'Prologue',scene:'snow',rooms:[
-      room('Da Tutorial Guild',0,'gg ggg',{lesson:1,advance:[]}),
+      room('The false sign',0,'gg ggg',{lesson:1,advance:[]}),
       room('Goblin ambush',0,'ggg bgg gggb',{lesson:2,advance:[1]}),
-      chase('Goblin Murder Dozer',0,12)
+      chase('Murder Dozer',0,12)
     ]},
     {name:'The Warrens',subtitle:'Stage 1',scene:'guild',rooms:[
-      room('Royal Bodyguard',0,'gggg ggbgg egGg',{lesson:3,advance:[1]}),
-      room('Bad Llama',1,'lggg glggs gglgl',{talk:"Carl, that llama spits LAVA."}),
-      room('Outside Tally’s',1,'ssgsg slssgg lglgG ssGsss',{hazard:'acid',advance:[1,3]}),
-      room('Scatterer nest',2,'ssssss sgsls sgGsgs eLsss',{talk:"I’ve shown against smaller Persians.",advance:[2]}),
+      room('Torchlight',0,'gggg ggbgg egGg',{lesson:3,advance:[1]}),
+      room('Spit take',1,'lggg glggs gglgl',{talk:"CARL, THAT LLAMA IS ON FIRE."}),
+      room('Tally’s underpass',1,'ssgsg slssgg lglgG ssGsss',{hazard:'acid',advance:[1,3]}),
+      room('The nest',2,'ssssss sgsls sgGsgs eLsss',{talk:"I can hear the walls chewing.",advance:[2]}),
       room('No entrar',2,'gssbgs sssEsss GsLgsbs',{hazard:'acid',advance:[1,3]}),
-      boss('The Hoarder’s lair',2,'hoarder','Use a flying kick on the bug in her mouth.','stockpile')
+      boss('Stockpile',2,'hoarder','Flying kick the bug as it leaves her mouth.','stockpile')
     ]},
-    {name:'The Goblin Pass',subtitle:'Stage 2',scene:'pass',rooms:[
-      room('Goblin workshop',3,'ggbbg eggbg Egbbg gBeGg',{talk:"Did you show them the pass, Carl?"}),
-      room('Boiler breach',3,'bebgg gbEgG eebbb Begge',{hazard:'steam',advance:[1,3]}),
-      room('Funpowder storage',4,'ggeggb egbeg bEgbG ebBgE',{hazard:'fire'}),
-      room('Copper Chopper',4,'gGbgt ttegGb bbEBg',{hazard:'fire',advance:[1]}),
-      room('Open 24 Hours',5,'tttg vtett tvvtt EtVt',{before:'chopper',advance:[1,3]}),
-      room('Leg day',5,'ttvtt etTvT tvtvet vTVet',{talk:"Oh, Carl. It smells like your gym bag.",advance:[2]}),
-      boss('Release the beast',5,'juicer','Dodge the rush. Hit that red vein when he flexes.','gym')
+    {name:'Heavy Industry',subtitle:'Stage 2',scene:'pass',rooms:[
+      room('Goblin workshop',3,'ggbbg eggbg Egbbg gBeGg',{talk:"That toolbox just winked at me."}),
+      room('Steam pressure',3,'bebgg gbEgG eebbb Begge',{hazard:'steam',advance:[1,3]}),
+      room('The crucible',4,'ggeggb egbeg bEgbG ebBgE',{hazard:'fire'}),
+      room('Chopper lane',4,'gGbgt ttegGb bbEBg',{hazard:'fire',advance:[1]}),
+      room('Gym rats',5,'tttg vtett tvvtt EtVt',{before:'chopper',advance:[1,3]}),
+      room('Leg day',5,'ttvtt etTvT tvtvet vTVet',{talk:"CAN WE GO? IT SMELLS LIKE WET DOG IN HERE.",advance:[2]}),
+      boss('The pump room',5,'juicer','Sidestep his rush. Hit the red vein as he flexes.','gym')
     ]},
-    {name:'Stairs + People',subtitle:'Stage 3',scene:'meadow',rooms:[
-      room('Meadow Lark',7,'ttgGv vtetg gtEeV VtTbg',{talk:"We’ll need a ramp for the chairs, Carl.",advance:[1,3]}),
-      room('Two crossroads east',7,'vstsst gttlbs tevEt sgGlsV',{hazard:'spikes'}),
-      room('Three south',7,'Vtgtv sgEltv ttveEv EBtsvt',{hazard:'spikes',advance:[1,3]}),
-      room('Borough gate',8,'etvTg tvtvtg eGgEvt TtEVt',{talk:"CARL. THE WALL IS OINKING."}),
+    {name:'The Last Stair',subtitle:'Stage 3',scene:'meadow',rooms:[
+      room('Meadow Lark',7,'ttgGv vtetg gtEeV VtTbg',{talk:"We're clearing a path. No detours, Carl.",advance:[1,3]}),
+      room('The long hall',7,'vstsst gttlbs tevEt sgGlsV',{hazard:'spikes'}),
+      room('Closing time',7,'Vtgtv sgEltv ttveEv EBtsvt',{hazard:'spikes',advance:[1,3]}),
+      room('Borough gate',8,'etvTg tvtvtg eGgEvt TtEVt',{talk:"I smell truffles. And fear."}),
       chase('The shifting maze',7,25),
-      boss('Borough ballroom',8,'swine','Bait it into the trap lane. Dodge when the arrows appear.')
+      boss('Borough ballroom',8,'swine','Stand in the trap lane. Dodge when the arrows appear.')
     ]}
   ]
 }]

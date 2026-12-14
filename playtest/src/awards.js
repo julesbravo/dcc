@@ -1,17 +1,17 @@
 // [name, System AI announcement, how to earn it]. Campaign achievements
 // are scored once per run, including after a checkpoint retry.
 export const awards=[
-  ['STILL BREATHING','You actually fell for “Da Tutorial Guild.”','Survive the first room.'],
-  ['GROUP THERAPY','They meet Tuesdays. You’re the topic.','Hit three mobs with one strike.'],
-  ['EXPRESS DELIVERY','Can we get a replay? Zoom in on the toes.','Kill a mob with a flying kick.'],
-  ['GOBLIN BOWLING','Did you just hit a guy with a guy?','Launch one mob into another.'],
-  ['PERCUSSIVE MAINTENANCE','We’re billing you for the wall.','Hit three mobs with one bomb.'],
-  ['UNPAID OVERTIME','Twelve hits! We pay by the corpse.','Land a 12-hit combo.'],
-  ['PEDESTRIAN RIGHT OF WAY','You made it! Your pink Crocs didn’t.','Outrun the Goblin Murder Dozer.'],
-  ['FIVE-SECOND RULE','That had a health bar a minute ago.','Eat something while below 30 HP.'],
-  ['WORKPLACE INCIDENT','The floor wants its 250 points back.','Let a floor trap kill a mob.'],
-  ['SQUEAKY CLEAN','Do you know what those fucking traps cost?','Clear a trap room without taking a hit.'],
-  ['READ THE ROOM','You found its weak spot. Yours is the cat.','Exploit a boss’s weakness.'],
-  ['NOT TODAY, BACON','Guess what else made it out.','Escape the shifting maze.']
+  ['STILL BREATHING','You beat the tutorial. Almost.','Finish the first goblin fight.'],
+  ['GROUP THERAPY','Three problems. One solution.','Hit three enemies with one strike.'],
+  ['EXPRESS DELIVERY','One bare foot. No postage.','Finish an enemy with a flying kick.'],
+  ['GOBLIN BOWLING','You found a use for the little bastards.','Launch one enemy into another.'],
+  ['PERCUSSIVE MAINTENANCE','One bomb. Three fewer complaints.','Hit three enemies with one bomb.'],
+  ['UNPAID OVERTIME','Twelve hits. Still no union.','Chain twelve hits together.'],
+  ['PEDESTRIAN RIGHT OF WAY','Steam power loses to bare feet.','Outrun the Murder Dozer.'],
+  ['FIVE-SECOND RULE','Floor meat. Fuck it. It’s medicinal.','Grab food with less than 30 HP.'],
+  ['WORKPLACE INCIDENT','Zero days since the last one.','Let a floor hazard finish an enemy.'],
+  ['SQUEAKY CLEAN','You dodged it all. The smell stayed.','Clear a hazard room without taking damage.'],
+  ['READ THE ROOM','Apparently you do take hints.','Exploit a boss’s weakness.'],
+  ['NOT TODAY, BACON','You outran an entire buffet.','Escape the shifting maze.']
 ]
 export const announcements=new Map(awards.map(([name,line])=>[name,line]))
