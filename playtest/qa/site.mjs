@@ -4,20 +4,23 @@ import {createHash} from 'node:crypto'
 import {readFile,mkdir} from 'node:fs/promises'
 import {gunzipSync} from 'node:zlib'
 import {passwordKey} from '../site/crypto.js'
+import {configuredPassword} from '../tools/protect.mjs'
 import assert from 'node:assert/strict'
 
 const base=new URL(process.argv[2]||'http://127.0.0.1:8787/').origin
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex')
 const gameHash=sha(await readFile('../Dungeon Crawler Carl.html'))
 const local=['127.0.0.1','localhost','[::1]'].includes(new URL(base).hostname)
-const password=process.env.PLAYTEST_PASSWORD?.trim()||(local?(await readFile('.cache/preview-password','utf8')).trim():'')
+const trusted=local||base==='https://dcc.julesbravo.com'
+const password=(trusted?await configuredPassword(process.env):process.env.PLAYTEST_PASSWORD?.trim())||
+  (local?(await readFile('.cache/preview-password','utf8')).trim():'')
 const invite='https://discord.gg/ydv2H4cYEg'
 const safari=process.env.BROWSER==='webkit'
 const browser=safari?await webkit.launch():await chromium.launch({channel:'chrome'})
 try{
   await mkdir('.cache/screens',{recursive:true})
   const visit=await browser.newContext({baseURL:base})
-  for(const path of ['/.env.dev','/playtest/.env.dev','/.cache/preview-password','/src/main.js','/wrangler.jsonc','/_headers','/play/missing','/Dungeon%20Crawler%20Carl.html']){
+  for(const path of ['/.env','/playtest/.env','/.env.dev','/playtest/.env.dev','/.cache/preview-password','/src/main.js','/wrangler.jsonc','/_headers','/play/missing','/Dungeon%20Crawler%20Carl.html']){
     const result=await visit.request.get(path)
     assert.equal(result.status(),404,path)
     assert.ok((await result.text()).includes('Wrong turn'),path)
