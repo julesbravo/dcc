@@ -25,17 +25,22 @@ Open [the game on localhost](http://127.0.0.1:5186/). For offline play, open **D
 
 ## Controls
 
-| Action | Keyboard | Touch |
-| --- | --- | --- |
-| Start or skip a scene | Enter | Tap Start or Skip |
-| Move | WASD or arrow keys | Left D-pad |
-| Punch combo | Hold J | Hold Attack |
-| Kick | Left or right + J | Move sideways + Attack |
-| Jump | Space | Jump |
-| Flying kick | Space then J | Slide from Jump to Attack |
-| Throw a bomb | K | Bomb |
-| Pause | Escape or P | Pause |
-| Retry after defeat | Enter or R | Retry |
+Connect a controller and press a button while the game has focus. The game uses [Phaser’s standard gamepad layout](https://phaser.io/oss/docs/api-documentation/class/input-gamepad-gamepad). Prompts use Xbox labels. On PlayStation, A is Cross, X is Square, B is Circle, Y is Triangle and Start is Options.
+
+| Action | Keyboard | Controller | Touch |
+| --- | --- | --- | --- |
+| Start or select | Enter | A (or Start on the title screen) | Tap the choice |
+| Move | WASD or arrow keys | Left stick or D-pad | Left D-pad |
+| Punch combo | Hold J | Hold X | Hold Attack |
+| Kick | Left or right + J | Left or right + X | Move sideways + Attack |
+| Jump | Space | A | Jump |
+| Flying kick | Space then J | A then X | Slide from Jump to Attack |
+| Throw a bomb | K | B | Bomb |
+| Next line / skip scene | J / Enter | A / B | Tap scene / Skip |
+| Pause or resume | Escape or P | Start / Menu | Pause / Resume |
+| Back | Escape | B | Back |
+| Retry after defeat | Enter or R | A on Retry Fight | Retry |
+| Toggle sound | M | Y on title or pause | Speaker on title or pause |
 
 Line up your feet with the enemy’s. Break crates for health and bombs. If you go down, retry the encounter and keep your score. Turn a phone sideways for a bigger view.
 
@@ -51,6 +56,7 @@ Run these commands from `playtest/`.
 | `npm run preview:site` | Serves the built site at [127.0.0.1:8787](http://127.0.0.1:8787/) |
 | `npm run test:site` | Checks the running preview in Chrome with desktop and mobile layouts |
 | `node build.mjs --test` | Builds a separate local copy for the browser tests in `qa/` |
+| `node qa/gamepad.mjs` | Tests the Phaser plugin with a simulated controller in Chrome after the test build |
 
 The game uses Phaser and JavaScript. Most gameplay changes belong in [src](playtest/src). The [art packer](playtest/tools/art.mjs) processes the PNG sheets, and [the site builder](playtest/tools/site.mjs) stages only public assets. The game runs entirely in the browser and needs no API key or player account.
 

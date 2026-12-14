@@ -71,10 +71,15 @@ try{
     await page.evaluate(()=>Promise.all([...document.images].map(img=>{img.loading='eager';return img.decode()})))
     await shot('home',true)
     await page.locator('nav a[href="#how-to-play"]').click()
-    for(const mode of ['touch','keys']){
+    for(const mode of ['touch','pad','keys']){
       await page.locator('button[data-mode='+mode+']').click()
       assert.equal(await control.getAttribute('data-mode'),mode)
       assert.equal(await page.locator('dd:visible').count(),9)
+      if(mode==='pad'){
+        assert.equal(await page.locator('dd:visible').nth(1).innerText(),'Left stick or D-pad')
+        assert.equal(await page.locator('dd:visible').nth(6).innerText(),'B')
+        await control.screenshot({path:'.cache/screens/site-'+kind+'-controller.png'})
+      }
     }
     assert.ok(!urls.some(u=>u.pathname.startsWith('/play')))
     assert.equal(await page.locator('a[href*="/play"]').count(),0)
