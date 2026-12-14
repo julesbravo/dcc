@@ -74,7 +74,7 @@ export class TouchControls {
   enable(){
     document.body.classList.add('touch')
     this.paint.touch=true
-    document.getElementById('controls').textContent='Tap a menu choice. Move with the left pad. Hold Attack to punch. Jump then Attack for a flying kick. Hold Bomb to aim and release to throw. Your own blast can hurt you. Pause is at the top right.'
+    document.getElementById('controls').textContent='Tap to start. In a cutscene, tap for the next line or tap Skip. Slide on the left pad to move. Hold Attack to punch, or move left or right and tap Attack to kick. Slide from Jump to Attack for a flying kick. Hold Bomb to aim and release to throw. Your own blast can hurt you. Tap Pause at the top right.'
   }
   sync(run){
     if(!this.paint.touch)return
