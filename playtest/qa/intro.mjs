@@ -79,5 +79,28 @@ try{
   console.log(safari?'WebKit':'Chrome',masks)
   assert.ok(masks.rail>.94&&masks.post>.94,'The near rail and post must cover Carl')
   assert.ok(masks.opening<.97,'Carl should be visible between the bars')
+  // Compare with and without the discarded shoes. Their resting position
+  // must leave Donut fully visible whether Carl waits or runs immediately.
+  for(const x of [0,1]){
+    const visible=await page.evaluate(x=>{
+      const c=cabinet,r=c.run,d=c.paint
+      r.reset();r.stage=0;r.fight(0)
+      for(let frame=0;frame<60;frame++)r.step(1/60,{x,y:0,pressed:new Set()})
+      const cat=r.battle.cat
+      const aroundCat=()=>d.c.getImageData(2*cat.x-46,2*cat.y-74,92,82).data
+      c.redraw()
+      const before=aroundCat(),prop=d.prop
+      let landed=false
+      d.prop=function(i,...args){
+        if(i===9){landed=true;return}
+        prop.call(this,i,...args)
+      }
+      c.redraw()
+      d.prop=prop
+      const after=aroundCat()
+      return landed&&before.every((value,i)=>value===after[i])
+    },x)
+    assert.ok(visible,'The clogs should land clear of Donut')
+  }
   assert.deepEqual(errors,[])
 }finally{await browser.close()}

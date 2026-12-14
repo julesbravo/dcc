@@ -509,10 +509,15 @@ export function battlefield(d,b){
     for(let i=0;i<12;i++)d.oval(x+50-mod(i*7+t*140,115),289+sin(i*11+t*7)*9,11,6,'#ecd6cb56')
   }
   if(!b.stage&&!b.index&&b.clock<2.5){
-    // Lost at entry. They tumble down behind Carl as the first room opens.
-    const k=clamp((t-.14)/.58,0,1),x=100-42*k-b.scroll,y=247-35*sin(k*PI)+27*k
-    d.shadow(x,275,15)
-    emit(264,()=>d.alpha(min(1,2.5-t),()=>d.prop(9,x,y,14,1,(k-1)*5)))
+    // The clogs bounce into the near lane, clear of Donut's starting spot.
+    // Keep them under moving actors and fade their shadow with them.
+    const fall=clamp((t-.14)/.55,0,1),hop=clamp((t-.69)/.22,0,1)
+    const x=137+35*fall+8*hop-b.scroll,ground=264+34*fall+5*hop
+    const lift=9*(1-fall)+140*fall*(1-fall)+24*hop*(1-hop)
+    d.alpha(min(1,2.5-t),()=>{
+      d.shadow(x,ground,15,.56-lift*.007)
+      d.prop(9,x,ground-lift,14,1,(fall-1)*5-.22*sin(hop*PI))
+    })
   }
   for(const o of b.boxes)if(!o.dead){
     d.shadow(o.x,o.y,24)
