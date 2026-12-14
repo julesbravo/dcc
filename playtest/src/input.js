@@ -30,10 +30,13 @@ export class Controls {
     if (!this.down(name)) this.edges.add(name)
     this.held.set(source, name)
   }
-  release(source) {
+  release(source, canceled = false) {
     const name = this.held.get(source)
     this.held.delete(source)
-    if (name && !this.down(name)) this.released.add(name)
+    if (name && !this.down(name)) {
+      if (canceled) this.edges.delete(name)
+      else this.released.add(name)
+    }
   }
   down(name) {
     for (const value of this.held.values()) if (value === name) return true

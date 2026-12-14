@@ -33,9 +33,11 @@ Open [the game on localhost](http://127.0.0.1:5186/). For offline play, open **D
 | Kick | Left or right + J | Move sideways + Attack |
 | Jump | Space | Jump |
 | Flying kick | Space then J | Slide from Jump to Attack |
-| Throw a bomb | K | Bomb |
+| Throw a bomb | Hold K to aim, release to throw | Hold Bomb to aim, release to throw |
 | Pause | Escape or P | Pause |
 | Retry after defeat | Enter or R | Retry |
+
+Tap for a short throw or hold to sweep the arrow out and back. Release when it reaches your target. The blast circle turns red when you’re in it. Get clear before the bomb lands.
 
 Line up your feet with the enemy’s. Break crates for health and bombs. If you go down, retry the encounter and keep your score. Turn a phone sideways for a bigger view.
 

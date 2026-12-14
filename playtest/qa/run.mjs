@@ -14,7 +14,7 @@ export function simulate(opts={}){
       report.push({name:last.room.name,time:0,hp:0,start:last.player.hp,kill:0})
     }
     if(!i||n%frames===0||game.screen!=='play')i=pilot(game,opts)
-    else i.pressed.clear()
+    else {i.pressed.clear();i.released.clear()}
     game.step(1/60,i)
     const line=report.at(-1)
     if(last){

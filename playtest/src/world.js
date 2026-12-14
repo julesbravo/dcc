@@ -1,5 +1,6 @@
 import {mod,generator,clamp} from './stages.js'
-import {flyingKick,strikePoint} from './motion.js'
+import {flyingKick,strikePoint,shotHeight} from './motion.js'
+import {bombRadius,inBlast} from './battle.js'
 import {surface,ink,cream,red,gold,aqua} from './paint.js'
 
 const {abs,sin,cos,PI,round,min,max,floor}=Math
@@ -343,6 +344,32 @@ export function drawFoe(d,e,clock){
   }
 }
 
+function blastZone(d,p,{tx:x,ty:y}){
+  const danger=inBlast(p,x,y),color=danger?red:gold
+  d.oval(x,y,bombRadius,bombRadius/1.5,danger?'#ff4c4933':'#ffcf4414')
+  d.oval(x,y,bombRadius,bombRadius/1.5,'#0e0b2288',3)
+  d.oval(x,y,bombRadius,bombRadius/1.5,color,1)
+  d.oval(x,y,13,6,ink,4)
+  d.oval(x,y,13,6,color,2)
+  d.rect(x-3,y-1,6,2,cream)
+}
+function bombGuide(d,p,{tx,ty},time){
+  const color=inBlast(p,tx,ty)?red:gold
+  const from=p.x+p.dir*25,steps=abs(tx-from)<80?6:12
+  for(let i=1;i<steps;i++){
+    const t=i/steps,x=from+(tx-from)*t,y=p.y+(ty-p.y)*t-shotHeight(t)
+    if(ty-y<34&&abs(tx-x)<17)break
+    d.rect(x-3,y-3,6,6,ink)
+    d.rect(x-2,y-2,4,4,color)
+    d.rect(x-1,y-2,2,1,cream)
+  }
+  const y=ty-9+3*sin(time*12)
+  d.rect(tx-6,y-22,12,15,ink)
+  d.poly(ink,tx-14,y-13,tx+14,y-13,tx,y+3)
+  d.rect(tx-4,y-20,8,12,color)
+  d.poly(color,tx-10,y-11,tx+10,y-11,tx,y)
+  d.rect(tx-3,y-19,6,2,cream)
+}
 function telegraph(d,x,y,r,clock,live=false){
   const a=.5+.28*sin(clock*18)
   d.oval(x,y,r,.58*r,live?'#ffb34253':'#eb263743')
@@ -533,8 +560,11 @@ export function battlefield(d,b){
       d.glint(o.x-11,y-20,4,t*2)
     })
   }
+  const target=p.aim?.target??p.move?.target
+  if(target)blastZone(d,p,target)
   for(const q of b.shots){
-    if(!q.friend)telegraph(d,q.tx,q.ty,q.type==='lava'?33:48,t)
+    if(q.friend)blastZone(d,p,q)
+    else telegraph(d,q.tx,q.ty,q.type==='lava'?33:48,t)
     d.shadow(q.x,q.y,12)
     emit(q.y+54,()=>{
       if(q.type==='lava'){
@@ -563,6 +593,7 @@ export function battlefield(d,b){
   emit(p.y+.1,()=>drawCarl(d,p,t,!b.stage))
   sprites.sort((a,b)=>a.y-b.y)
   for(const o of sprites)o.fn()
+  if(target)bombGuide(d,p,target,t)
   if((b.mobs.some(e=>e.y>p.y&&abs(e.x-p.x)<48&&abs(e.y-p.y)<60)||b.clock<3)&&!p.ko){
     const y=max(71,p.y-102-p.z)
     d.poly(ink,p.x-7,y-8,p.x+7,y-8,p.x,y+2)

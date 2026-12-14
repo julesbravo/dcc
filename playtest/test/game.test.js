@@ -25,6 +25,9 @@ function tick(r,n,input={}){
   const i={...blank(),...input}
   for(let j=0;j<n;j++)r.step(1/60,i)
 }
+function releaseBomb(r,input={}){
+  tick(r,1,{...input,released:new Set(['special'])})
+}
 function boss(n){
   const r=play(n,stages[n].rooms.length-1)
   const b=r.battle
@@ -104,11 +107,41 @@ test('smash a crate with J, pick up the drop, and keep its points only once on r
   assert.equal(r.points,150)
 })
 
-test('a bomb is spent on release, breaks a crate, and does not harm Carl',()=>{
+test('holding sweeps the target out and back, then release locks it through windup and scrolling',()=>{
+  for(const dir of [1,-1]){
+    const r=play(1),b=r.battle,p=b.player
+    b.timer=60
+    Object.assign(p,{x:247,dir})
+    press(r,'special')
+    const near=p.aim.target.tx
+    tick(r,53,{special:true})
+    const far=p.aim.target.tx
+    assert.ok((far-near)*dir>0)
+    assert.ok(Math.abs(far-(dir===1?587:17))<.001)
+    tick(r,27,{special:true})
+    const {tx,ty}=p.aim.target
+    assert.ok((far-tx)*dir>0&&(tx-near)*dir>0)
+    assert.equal(b.shots.length,0)
+    assert.equal(p.bombs,3)
+    const marker=tx+b.scroll
+    releaseBomb(r,{x:1,y:-1})
+    assert.equal(p.dir,dir)
+    tick(r,12,{x:1,y:-1})
+    assert.ok(b.scroll>0)
+    assert.equal(b.shots.length,1)
+    assert.ok(Math.abs(b.shots[0].tx+b.scroll-marker)<.001)
+    assert.equal(b.shots[0].ty,ty)
+    assert.equal(p.bombs,2)
+    tick(r,40)
+    assert.equal(p.bombs,2)
+  }
+})
+
+test('a tap between ticks throws once, breaks crates and leaves a stationary player safe',()=>{
   const r=play(1)
   const b=r.battle
   Object.assign(b.boxes[1],{x:246,y:b.player.y,item:'bomb'})
-  press(r,'special')
+  releaseBomb(r,{pressed:new Set(['special']),special:true})
   assert.equal(b.player.bombs,3)
   tick(r,10)
   assert.equal(b.shots.length,1)
@@ -120,9 +153,67 @@ test('a bomb is spent on release, breaks a crate, and does not harm Carl',()=>{
   assert.equal(b.player.bombs,3)
 })
 
+test('blast damage uses the player position at impact, including a throw into a wall',()=>{
+  for(const escape of [false,true]){
+    const r=play(),b=r.battle,p=b.player
+    Object.assign(p,{x:90,dir:-1})
+    press(r,'special')
+    assert.equal(p.aim.target.tx,17)
+    releaseBomb(r)
+    tick(r,10)
+    assert.equal(p.hp,120)
+    tick(r,30,{x:escape?1:0})
+    assert.equal(p.hp,escape?120:108)
+    assert.equal(b.unhurt,escape)
+    if(!escape)assert.ok(p.vx>0)
+  }
+  const r=play(),p=r.battle.player
+  press(r,'special')
+  releaseBomb(r)
+  tick(r,42,{x:1})
+  assert.equal(p.hp,108)
+  assert.equal(p.bombs,2)
+})
+
+test('hit stop preserves a release, but taking a hit or pausing cancels a hold',()=>{
+  const r=play(),b=r.battle,p=b.player
+  press(r,'special')
+  b.hurt(null,7,-1)
+  releaseBomb(r)
+  tick(r,30)
+  press(r,'special')
+  press(r,'back')
+  press(r,'back')
+  releaseBomb(r)
+  tick(r,12)
+  assert.equal(p.bombs,3)
+  press(r,'special')
+  b.pause=.05
+  releaseBomb(r)
+  tick(r,15)
+  assert.equal(p.bombs,2)
+  assert.equal(b.shots.length,1)
+})
+
+test('empty inventory and chases never start an aim or spend a bomb',()=>{
+  for(const index of [0,2]){
+    const r=play(0,index),b=r.battle,p=b.player
+    if(!index)p.bombs=0
+    press(r,'special')
+    tick(r,26,{special:true})
+    assert.equal(p.aim,null)
+    if(!index)assert.match(b.tip,/Out of bombs/)
+    releaseBomb(r)
+    tick(r,16)
+    assert.equal(p.bombs,index?3:0)
+    assert.equal(b.shots.length,0)
+  }
+})
+
 test('during the boss announcement, pressing K cannot burn a bomb',()=>{
   const {r,b}=boss(2)
-  press(r,'special');tick(r,65)
+  press(r,'special');tick(r,120,{special:true})
+  releaseBomb(r);tick(r,16)
   assert.equal(b.player.bombs,3)
   assert.equal(b.shots.length,0)
 })
@@ -320,6 +411,7 @@ test('the pack emerges before player damage resumes, with no bombs lost during t
   b.enter(e,'walk',1)
   b.hit(e,2000,1,0,'jab')
   press(r,'special')
+  releaseBomb(r)
   tick(r,34)
   assert.equal(b.hurt(e,10,1),false)
   assert.equal(b.player.bombs,3)
