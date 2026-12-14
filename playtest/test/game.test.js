@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import {Run} from '../src/run.js'
 import {blank} from '../src/battle.js'
 import {stages} from '../src/stages.js'
+import {descent} from '../src/motion.js'
+import {scenes} from '../src/story.js'
 import {simulate} from '../qa/run.mjs'
 
 function fresh(store={}){
@@ -31,6 +33,29 @@ function boss(n){
   Object.assign(b.player,{x:294,y:251})
   return {r,b,e}
 }
+
+test('Carl plants alternating feet on the staircase and keeps moving downhill',()=>{
+  const frames=Math.round(scenes.snow.find(([,shot])=>shot==='descend')[0]*60)
+  let last=descent(0),support=0,landings=0
+  for(let i=1;i<=frames;i++){
+    const pose=descent(i/frames)
+    assert.ok(pose.x<=last.x&&pose.y>=last.y,'the body should not bounce back up a step')
+    const fixed=pose.feet.findIndex(foot=>foot.lift===0)
+    assert.ok(fixed>=0,'one shoe should stay on the stairs')
+    const foot=pose.feet[fixed],prior=last.feet[support]
+    if(fixed===support)assert.deepEqual(foot,prior,'a planted shoe should not slide')
+    else{
+      assert.equal(foot.x,prior.x-21)
+      assert.equal(foot.y,prior.y+8.5)
+      landings++
+    }
+    for(let j=0;j<2;j++){
+      assert.ok(Math.abs(pose.feet[j].x-last.feet[j].x)<7,'no discontinuity at a foot change')
+    }
+    last=pose;support=fixed
+  }
+  assert.equal(landings,14)
+})
 
 test('the intro can be paused, advanced one shot, and skipped into the prologue',()=>{
   const r=fresh()

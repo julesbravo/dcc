@@ -37,3 +37,28 @@ export function pursuit(t){
   const distance=263*u*u*(3-2*u)
   return {x:88+distance,step:Math.floor(distance/11.4)}
 }
+
+// The gold edges in winter[2] cross the walking line every 21 x 8.5
+// world units. Lift the trailing shoe past the planted one before lowering
+// it. Phase is derived from the shot clock so even a skipped frame stays
+// on the same tread, and pausing doesn't restart the stride.
+export function descent(f){
+  const u=clamp(f*1.12,0,1)
+  const steps=14*(u<.1?u*u*5:u-.05)/.95
+  const n=Math.floor(steps),p=steps-n
+  const ease=t=>t*t*(3-2*t)
+  const x=504-21*n,y=192+8.5*n
+  const planted={x,y,lift:0}
+  const lift=Math.sin(p*Math.PI)**2
+  const swing={
+    x:x+21-42*ease(p),
+    y:y-8.5+17*ease(clamp((p-.12)/.88,0,1)),
+    lift
+  }
+  const scale=(118-2.45*steps)/270
+  return {
+    u,scale,x:x+11-21*p,
+    y:y-4.25+8.5*p-(99+6*lift)*scale,
+    feet:n%2?[swing,planted]:[planted,swing]
+  }
+}

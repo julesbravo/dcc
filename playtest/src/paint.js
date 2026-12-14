@@ -124,10 +124,10 @@ export class Paint {
   plate(key,x=0,y=0,w=640,h=360){
     this.c.drawImage(this.art[key].img,round(x),round(y),w,h)
   }
-  winter(n){
+  winter(n,ctx=this.c){
     const img=this.art.winter.img
     const w=img.width/2,h=img.height/2
-    this.c.drawImage(img,(n%2)*w+2,(n>>1)*h+2,w-4,h-4,0,0,640,360)
+    ctx.drawImage(img,(n%2)*w+2,(n>>1)*h+2,w-4,h-4,0,0,640,360)
   }
   // Color flashes use a cached silhouette to keep the surrounding art untouched.
   tint(key,index,color){

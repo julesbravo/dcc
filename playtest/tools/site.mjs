@@ -3,6 +3,7 @@ import {mkdir,readFile,readdir,writeFile,lstat} from 'node:fs/promises'
 import {fileURLToPath} from 'node:url'
 import {createHash} from 'node:crypto'
 import sharp from 'sharp'
+import {coverPath} from './art.mjs'
 
 process.chdir(fileURLToPath(new URL('..',import.meta.url)))
 const game=await readFile('../Dungeon Crawler Carl.html')
@@ -24,7 +25,7 @@ for(const key of ['jersey-10','press-start-2p']){
   await add(key+'-license.txt',fontDir+key+'/LICENSE')
 }
 for(const width of [840,1672]){
-  files.set('cover-'+width+'.webp',await sharp('assets/title.png').resize(width).webp({quality:92,smartSubsample:true}).toBuffer())
+  files.set('cover-'+width+'.webp',await sharp(coverPath).resize(width).webp({quality:92,smartSubsample:true}).toBuffer())
 }
 // Reuse individual frames from the same sheets as the game.
 for(const [name,sheet,i] of [['donut','court',6],['kick','strikes',6],['goblin','gang',6]]){

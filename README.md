@@ -1,6 +1,6 @@
 # Dungeon Crawler Carl · Floor One
 
-![Carl and Princess Donut charging through the dungeon](playtest/assets/title.png)
+![Carl and Princess Donut charging through the dungeon](playtest/assets/title-v2.png)
 
 You went outside to get the cat. Now you’re fighting goblins in your underwear.
 

@@ -3,11 +3,12 @@
 import sharp from 'sharp'
 import { readFile,writeFile,stat,mkdir } from 'node:fs/promises'
 
-export const sheets = ['carl','strikes','jacket','leather','court','gang','beasts','boss','props','steps','intro','apartment']
+export const sheets = ['carl','strikes','jacket','leather','court','gang','beasts','boss','props','steps','intro','rescue','apartment']
 export const plates = ['title','winter','halls','forge','palace']
+export const coverPath='assets/title-v2.png'
 async function pack(key) {
   const dest = '.cache/'+key+'.json'
-  const path='assets/'+key+'.png'
+  const path=key==='title'?coverPath:'assets/'+key+'.png'
   const version = Math.max((await stat(path)).mtimeMs,(await stat(new URL(import.meta.url))).mtimeMs)
   try { if ((await stat(dest)).mtimeMs>version) return JSON.parse(await readFile(dest,'utf8')) } catch {}
   const frames = []
@@ -27,9 +28,11 @@ async function pack(key) {
       }
     }
     if (key==='apartment') frames.push([0,0,w,h])
-    for(let i=0;key!=='apartment'&&i<16;i++) {
-      const left=Math.round((i%4)*w/4), right=Math.round((i%4+1)*w/4)
-      const top=Math.round((i>>2)*h/4), bottom=Math.round(((i>>2)+1)*h/4)
+    const rowCount=key==='rescue'?1:4
+    for(let i=0;key!=='apartment'&&i<4*rowCount;i++) {
+      const col=i%4,row=Math.floor(i/4)
+      const left=Math.round(col*w/4), right=Math.round((col+1)*w/4)
+      const top=Math.round(row*h/rowCount), bottom=Math.round((row+1)*h/rowCount)
       let l=right,r=left,t=bottom,b=top
       const cols=new Uint16Array(w),rows=new Uint16Array(h)
       for (let y=top;y<bottom;y++) for(let x=left;x<right;x++){

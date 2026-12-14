@@ -2,6 +2,7 @@ import {ink,cream,aqua,gold,red,surface} from './paint.js'
 import {background,drawCarl,drawCat} from './world.js'
 import {clamp,mod,generator} from './stages.js'
 import {pursuit} from './motion.js'
+import {staircase} from './stairs.js'
 const {floor,sin,cos,PI,round,min,max}=Math
 const unit=x=>clamp(x,0,1)
 const lerp=(x,y,t)=>x+(y-x)*unit(t)
@@ -70,17 +71,9 @@ function fallout(d,age){
 // Each floor drops as its supports give way. Keep upright windows all the way
 // to the ground, then let the neighboring levels disappear into the dust.
 function collapse(d,t){
-  const rand=generator(31143),c=d.c
+  const c=d.c
   const base=293
   c.save();c.beginPath();c.rect(0,0,640,base);c.clip()
-  for(let n=0;n<8;n++){
-    const x=n*42-35,height=37+rand()*83
-    const top=base-height+270*unit((t-.17-rand()*.26)*1.93)**2
-    d.rect(x,top,46,height,'#17203f')
-    for(let j=top+7;j<top+height;j+=11)for(let k=x+3;k<x+40;k+=9){
-      d.rect(k,j,5,6,rand()<.2?'#a78965':'#283d67')
-    }
-  }
   const tower=d.art.apartment.img
   const levels=[1225,924,787,650,514,380,230,0]
   for(let i=0;i<levels.length-1;i++){
@@ -107,22 +100,33 @@ function intro(d,r,shot,t,f){
   }else if(['tree','catch','collapse'].includes(shot)){
     const drop=shot==='collapse'?t:0
     c.save()
-    if(drop>.23&&drop<.99)c.translate(sin(t*150)*5,cos(t*92)*6)
+    // Leave a few pixels of overscan during the shake to avoid black edges.
+    if(drop>.23&&drop<.99){
+      const shake=smooth((drop-.23)*10)*smooth((.99-drop)*4)
+      c.translate((sin(t*150)*5-6)*shake,(cos(t*92)*6-6)*shake)
+      c.scale(1+12/640*shake,1+12/360*shake)
+    }
     d.winter(1)
     collapse(d,drop)
     const x=shot==='tree'?pursuit(t).x:351
     d.shadow(x,295,33)
-    if(shot==='tree'&&t<2.07){
+    if(shot==='tree'&&t>.47&&t<2.02){
       const step=pursuit(t).step%8
-      if(t<.36)d.prop(10,x,295,91)
+      if(step===5)d.sprite('rescue',3,x,295,84,1,.5)
       else d.sprite('intro',step,x,295-(step%4===0?3:0),[82,84,86,87,81,84,86,87][step],1,.46)
-    }else d.prop(shot==='collapse'||shot==='catch'&&t>.86?11:10,x,295,91,drop>.48?-1:1)
+    }else{
+      const holding=shot==='collapse'||shot==='catch'&&t>.86
+      d.sprite('rescue',holding?1:0,x,295,91,drop>.48?-1:1,holding?.4:.48)
+    }
     if(shot==='tree'){
       const a=unit(t/.76)
       d.sprite('court',a<1?1:0,lerp(219,388,a),lerp(203,130,a)-46*sin(PI*a),a<1?28:33,a<1?1:-1)
     }else if(shot==='catch'&&t<=.86){
       const a=unit((t-.19)/.67)
-      d.sprite('court',a>0?3:0,lerp(388,367,a),lerp(130,249,a*a)-14*sin(PI*a),33,-1,.5,-a*.73)
+      // Aim at the outstretched hands and tuck the paws before contact.
+      const pose=a===0?0:a<.4?3:a<.89?1:2
+      d.sprite('court',pose,lerp(388,373,a*a),lerp(130,249,a*a)-14*sin(PI*a),
+        pose===1?25:33,-1,.5,pose===3?-a*2:pose===1?-.44:0)
     }
     snow(d,r.pageTime)
     if(drop>.26&&drop<.34)d.rect(0,0,640,360,'#fff9dd88')
@@ -130,9 +134,13 @@ function intro(d,r,shot,t,f){
     c.restore()
   }else{
     d.winter(2)
+    // The actor, foreground and background share the reveal. Otherwise the
+    // rectangular end of the masked rail appears in the sky during the flash.
+    const outside=shot==='portal'&&t<.41
+    const u=outside?0:staircase(d,shot==='descend'?f:0)
     if(shot==='portal'){
       // Part the ground around the opening. Light travels along the rim.
-      const k=smooth(t/1.2)
+      const k=smooth(t/.71)
       if(k<1){
         c.save()
         c.beginPath();c.rect(0,0,640,360);c.ellipse(238,253,k*560,k*321,0,0,2*PI)
@@ -148,17 +156,14 @@ function intro(d,r,shot,t,f){
       const x=89+mod(i*27.5+r.pageTime*6,220),y=266-mod(i*12.5+r.pageTime*33,141)
       d.star(x,y,max(0,1.3*sin(t*3+i)+.8),gold)
     }
-    const u=shot==='descend'?smooth(f*1.15):0
-    // The camera reframes from the snowy lot only after the stairs reach Carl.
-    const reveal=shot==='portal'&&t<.41?0:1
-    const x=lerp(351,473,reveal)-272*u
-    const y=lerp(295,212,reveal)+112*u-Math.abs(sin(9*PI*u))*3
-    d.shadow(x,y,26)
-    if(u>0&&u<1)d.sprite('intro',8+floor(u*19)%4,x,y,90-19*u,-1)
-    else d.prop(11,x,y,90-19*u,-1)
+    // Change camera position during the flash, after the snowy lot disappears.
+    if(outside){
+      d.shadow(351,295,33)
+      d.sprite('rescue',1,351,295,91,-1,.4)
+    }
     snow(d,r.pageTime)
     if(shot==='portal'&&t<.82)d.alpha(1.04*sin(Math.PI*t/.82),()=>d.rect(0,0,640,360,'#ffe5aa'))
-    if(u>.69)d.alpha(unit((u-.69)*3.2),()=>d.rect(0,0,640,360,'#fff3c2'))
+    if(u>.78)d.alpha(smooth((u-.78)/.22),()=>d.rect(0,0,640,360,'#fff3c2'))
     if(f>.86&&shot==='descend')d.alpha(smooth((f-.86)/.14),()=>d.rect(0,0,640,360,ink))
   }
 }
