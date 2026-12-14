@@ -1,0 +1,4 @@
+interface:
+  display_name: "DCC Site and Release"
+  short_description: "Maintain the fan site and verify static builds"
+  default_prompt: "Use $dcc-site to check the homepage and the offline game in a local preview, without publishing."

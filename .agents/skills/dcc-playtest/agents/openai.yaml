@@ -1,0 +1,4 @@
+interface:
+  display_name: "DCC Playtest"
+  short_description: "Test gameplay, animation, saves and touch controls"
+  default_prompt: "Use $dcc-playtest to verify the affected game paths and report what passed, what failed and what remains untested."

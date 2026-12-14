@@ -1,0 +1,4 @@
+interface:
+  display_name: "DCC Gameplay"
+  short_description: "Design and tune combat, stages, controls and story"
+  default_prompt: "Use $dcc-gameplay to trace the requested change through the game and implement it with a focused regression test."

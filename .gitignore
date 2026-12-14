@@ -4,6 +4,16 @@
 !/.gitignore
 !/.gitattributes
 !/.github/
+# Share the project's skill instructions, UI metadata and scene review helper.
+!/.agents/
+/.agents/**
+!/.agents/skills/
+!/.agents/skills/dcc-*/
+!/.agents/skills/dcc-*/SKILL.md
+!/.agents/skills/dcc-*/agents/
+!/.agents/skills/dcc-*/agents/openai.yaml
+!/.agents/skills/dcc-art-direction/scripts/
+!/.agents/skills/dcc-art-direction/scripts/shot-strip.mjs
 !/README.md
 !/CONTRIBUTING.md
 !/LICENSE

@@ -1,0 +1,4 @@
+interface:
+  display_name: "DCC Art Direction"
+  short_description: "Draw and review Floor One sprites, scenes and motion"
+  default_prompt: "Use $dcc-art-direction to inspect the selected scene at game size and frame by frame, then report visible defects with evidence."
