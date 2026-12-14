@@ -51,7 +51,7 @@ export class TouchControls {
     root.addEventListener('pointerdown',e=>this.start(e))
     root.addEventListener('pointermove',e=>this.move(e))
     for(const event of ['pointerup','pointercancel','lostpointercapture']){
-      root.addEventListener(event,e=>this.end(e.pointerId))
+      root.addEventListener(event,e=>this.end(e.pointerId,event!=='pointerup'))
     }
     root.addEventListener('click',e=>{
       const button=e.target.closest('button')
@@ -61,6 +61,10 @@ export class TouchControls {
       audio.enable()
       const action=button.dataset.action
       if(action==='full')toggleFullscreen()
+      else if(this.actions.contains(button)){
+        keys.press('click',action)
+        keys.release('click')
+      }
       else keys.edges.add(action==='accept'&&button===this.select&&this.screen==='story'?'attack':action)
     })
     window.addEventListener('resize',()=>this.reset())
@@ -70,7 +74,7 @@ export class TouchControls {
   enable(){
     document.body.classList.add('touch')
     this.paint.touch=true
-    document.getElementById('controls').textContent='Tap a menu choice. Move with the left pad. Hold Attack to punch. Jump then Attack for a flying kick. Tap Bomb to throw one. Pause is at the top right.'
+    document.getElementById('controls').textContent='Tap a menu choice. Move with the left pad. Hold Attack to punch. Jump then Attack for a flying kick. Hold Bomb to aim and release to throw. Your own blast can hurt you. Pause is at the top right.'
   }
   sync(run){
     if(!this.paint.touch)return
@@ -137,11 +141,11 @@ export class TouchControls {
     const x=2*(e.clientX-b.left)/b.width-1,y=2*(e.clientY-b.top)/b.height-1
     this.bind(e.pointerId,finger,directions(x,y,this.screen!=='play'))
   }
-  bind(id,finger,names){
+  bind(id,finger,names,canceled=false){
     const held=finger.held
     let changed=false
     for(const name of held)if(!names.includes(name)){
-      this.keys.release('touch:'+id+':'+name)
+      this.keys.release('touch:'+id+':'+name,canceled)
       held.delete(name)
       changed=true
     }
@@ -157,14 +161,14 @@ export class TouchControls {
       for(const button of this.buttons)button.classList.toggle('pressed',active.some(f=>f.held.has(button.dataset.action)))
     }
   }
-  end(id){
+  end(id,canceled){
     const finger=this.fingers.get(id)
     if(!finger)return
     this.fingers.delete(id)
-    this.bind(id,finger,[])
+    this.bind(id,finger,[],canceled)
     if(finger.el.hasPointerCapture(id))finger.el.releasePointerCapture(id)
   }
   reset(){
-    for(const id of this.fingers.keys())this.end(id)
+    for(const id of this.fingers.keys())this.end(id,true)
   }
 }

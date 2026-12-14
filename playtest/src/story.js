@@ -58,7 +58,7 @@ export const help=[
   ['LEFT / RIGHT + J','Kick through a crowd'],
   ['SPACE','Jump over low attacks'],
   ['SPACE THEN J','Flying kick'],
-  ['K','Throw a bomb. Smash crates to refill.'],
+  ['K','Hold to aim a bomb. Release to throw.'],
   ['ENTER','Start, select or skip a scene'],
   ['ESC / P','Pause or resume'],
   ['M / F','Toggle sound or fullscreen']
@@ -69,7 +69,7 @@ export const touchHelp=[
   ['MOVE + ATTACK','Move left or right to kick'],
   ['JUMP','Leap over low attacks and obstacles'],
   ['JUMP TO ATTACK','Slide between buttons for a flying kick'],
-  ['BOMB','Throw a bomb. Smash crates to refill.'],
+  ['BOMB','Hold to aim. Release to throw.'],
   ['TAP SCENE','Advance dialogue. Tap Skip to skip it all.'],
   ['PAUSE','Tap the pause icon at the top right'],
   ['SOUND','Tap the speaker on the pause screen']

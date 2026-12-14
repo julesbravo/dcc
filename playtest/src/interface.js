@@ -266,9 +266,13 @@ function hud(d,r,b){
     strip(d,(clue?'MORDECAI    ':'')+b.tip,b.boss&&!b.boss.dead?68:337,gold)
   }else if(!b.won){
     if(d.touch&&b.room.lesson===1)strip(d,t<5?'Slide the D-pad to move. Hold Attack to punch.':'Move left or right and tap Attack to kick.')
-    else if(d.touch&&b.room.lesson===2)strip(d,t<7?'Tap Bomb to throw. Break crates to refill.':'Slide from Jump to Attack for a flying kick.')
+    else if(b.room.lesson===2){
+      const key=d.touch?'Bomb':'K'
+      if(t<4)strip(d,'Hold '+key+' to aim. Release to throw.')
+      else if(t<7)strip(d,'Stay clear of your own blast!',338,gold)
+      else strip(d,d.touch?'Slide from Jump to Attack for a flying kick.':'Jump, then press J for a flying kick.')
+    }
     else if(b.room.lesson===1)strip(d,t<5?'WASD or arrows to move    /    Hold J to punch':'Move left or right + J to kick    /    SPACE to jump')
-    else if(b.room.lesson===2)strip(d,t<7?'K throws a bomb. Break crates for food and refills.':'Jump, then press J for a flying kick.')
     else if(b.room.lesson===3&&t<6)strip(d,'Watch for !    Dodge up or down to avoid attacks.')
     else if(b.room.hazard&&t>2&&t<6)strip(d,'Marked floor? Jump or lure a mob into it.',337,gold)
     else if(b.speech>0)strip(d,'DONUT   '+b.banter,337,gold)

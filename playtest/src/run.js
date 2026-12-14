@@ -188,6 +188,7 @@ export class Run {
   }
   pause(){
     if(this.screen==='story'||this.screen==='play'){
+      if(this.screen==='play')this.battle.player.aim=null
       this.prev=this.screen;this.prevTime=this.pageTime
       this.page('pause')
     }
