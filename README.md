@@ -60,7 +60,11 @@ Run these commands from `playtest/`.
 
 The game uses Phaser and JavaScript. Most gameplay changes belong in [src](playtest/src). The [art packer](playtest/tools/art.mjs) processes the PNG sheets, and [the site builder](playtest/tools/site.mjs) stages only public assets. The game runs entirely in the browser and needs no API key or player account.
 
-GitHub Actions tests pull requests and pushes to `main` with read-only access. Cloudflare Pages independently runs `npm test && npm run build:site` from `playtest/` on pushes to `main`. Only `dist/` is published. Preview deployments are off. A fork can run the checks without a Cloudflare account. To host your own fork, change the project name, domain and project links.
+GitHub Actions tests pull requests and pushes to `main` with read-only access. Cloudflare Pages runs `npm test && npm run build:site` from `playtest/` and publishes only `dist/`. Pushes to `main` update production. Every other branch in this repository gets a preview on push, even before a pull request opens.
+
+To test a pull request, open the branch link in Cloudflare’s PR comment. It follows the latest successful build. Sign in through Cloudflare Access, then open `/play/` and use the separate preview password. Keep passwords out of PRs and comments.
+
+Pull requests from forks run the GitHub checks without a Cloudflare preview. To host your own fork, change the project name, domain and project links.
 
 ### Hosted playtest
 
