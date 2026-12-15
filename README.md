@@ -25,17 +25,22 @@ Open [the game on localhost](http://127.0.0.1:5186/). For offline play, open **D
 
 ## Controls
 
-| Action | Keyboard | Touch |
-| --- | --- | --- |
-| Start or skip a scene | Enter | Tap Start or Skip |
-| Move | WASD or arrow keys | Left D-pad |
-| Punch combo | Hold J | Hold Attack |
-| Kick | Left or right + J | Move sideways + Attack |
-| Jump | Space | Jump |
-| Flying kick | Space then J | Slide from Jump to Attack |
-| Throw a bomb | Hold K to aim, release to throw | Hold Bomb to aim, release to throw |
-| Pause | Escape or P | Pause |
-| Retry after defeat | Enter or R | Retry |
+Connect a controller and press a button while the game has focus. The game uses [Phaser’s standard gamepad layout](https://phaser.io/oss/docs/api-documentation/class/input-gamepad-gamepad). Prompts use Xbox labels. On PlayStation, A is Cross, X is Square, B is Circle, Y is Triangle and Start is Options.
+
+| Action | Keyboard | Controller | Touch |
+| --- | --- | --- | --- |
+| Start or select | Enter | A (or Start on the title screen) | Tap the choice |
+| Move | WASD or arrow keys | Left stick or D-pad | Left D-pad |
+| Punch combo | Hold J | Hold X | Hold Attack |
+| Kick | Left or right + J | Left or right + X | Move sideways + Attack |
+| Jump | Space | A | Jump |
+| Flying kick | Space then J | A then X | Slide from Jump to Attack |
+| Aim a bomb, release to throw | Hold K | Hold B | Hold Bomb |
+| Next line / skip scene | J / Enter | A / B | Tap scene / Skip |
+| Pause or resume | Escape or P | Start / Menu | Pause / Resume |
+| Back | Escape | B | Back |
+| Retry after defeat | Enter or R | A on Retry Fight | Retry |
+| Toggle sound | M | Y on title or pause | Speaker on title or pause |
 
 Tap for a short throw or hold to sweep the arrow out and back. Release when it reaches your target. The blast circle turns red when you’re in it. Get clear before the bomb lands.
 
@@ -53,10 +58,15 @@ Run these commands from `playtest/`.
 | `npm run preview:site` | Serves the built site at [127.0.0.1:8787](http://127.0.0.1:8787/) |
 | `npm run test:site` | Checks the running preview in Chrome with desktop and mobile layouts |
 | `node build.mjs --test` | Builds a separate local copy for the browser tests in `qa/` |
+| `node qa/gamepad.mjs` | Tests the Phaser plugin with a simulated controller in Chrome after the test build |
 
 The game uses Phaser and JavaScript. Most gameplay changes belong in [src](playtest/src). The [art packer](playtest/tools/art.mjs) processes the PNG sheets, and [the site builder](playtest/tools/site.mjs) stages only public assets. The game runs entirely in the browser and needs no API key or player account.
 
-GitHub Actions tests pull requests and pushes to `main` with read-only access. Cloudflare Pages independently runs `npm test && npm run build:site` from `playtest/` on pushes to `main`. Only `dist/` is published. Preview deployments are off. A fork can run the checks without a Cloudflare account. To host your own fork, change the project name, domain and project links.
+GitHub Actions tests pull requests and pushes to `main` with read-only access. Cloudflare Pages runs `npm test && npm run build:site` from `playtest/` and publishes only `dist/`. Pushes to `main` update production. Every other branch in this repository gets a preview on push, even before a pull request opens.
+
+To test a pull request, open the branch link in Cloudflare’s PR comment. It follows the latest successful build. Sign in through Cloudflare Access, then open `/play/` and use the usual playtest password. Keep passwords out of PRs and comments.
+
+Pull requests from forks run the GitHub checks without a Cloudflare preview. To host your own fork, change the project name, domain and project links.
 
 ### Hosted playtest
 
@@ -68,7 +78,11 @@ Anyone with the link can read and reuse the shared password. Keep it out of publ
 
 To use the shared password locally, copy [playtest/.env.sample](playtest/.env.sample) to `playtest/.env` if that file doesn't already exist. Set `PLAYTEST_PASSWORD` to at least 14 characters and run `npm run build:site` from `playtest/`. Local builds and browser tests for localhost and the official site read this Git-ignored file. An explicit environment variable takes priority. Without a configured password, local builds generate one in `playtest/.cache/preview-password`.
 
-Cloudflare Pages requires its own `PLAYTEST_PASSWORD` secret of at least 14 characters. To rotate it, change the secret, rebuild, verify access, then update the approval DM in Dyno and your local file. Previous builds retain their original access settings. Never commit the password.
+Set `PLAYTEST_PASSWORD` to the same value of at least 14 characters in both the Production and Preview environments on Cloudflare Pages. Only push trusted code to this repository, since branch builds can read the preview secret. To rotate it, update both secrets, rebuild, verify access, then update the approval DM in Dyno and your local file. Previous builds retain their original access settings. Never commit the password.
+
+## Optional writing reference
+
+If you own the *Dungeon Crawler Carl* EPUB, you can place it in `.agents/resources/books/` at the repository root. Create the folder if needed. Your agent can use the book to match the characters’ voices and comic timing when writing original dialogue and achievements. Git ignores everything in that folder.
 
 ## Help draw the dungeon
 

@@ -84,7 +84,10 @@ h2,.lost h1{margin:0;color:var(--gold);font:clamp(1.25rem,2.1vw,1.8rem)/1.5 var(
 .switch svg{width:24px;fill:currentColor;margin-right:.22em}
 .switch button:hover{color:white;background:#372958}
 .switch [aria-pressed=true],.switch [aria-pressed=true]:hover{color:#100d22;background:var(--mint)}
-.controls[data-mode=keys] dd:last-child,.controls[data-mode=keys] .hint,.controls[data-mode=touch] dd:first-of-type{display:none}
+.controls dd,.controls .hint{display:none}
+.controls[data-mode=keys] dd:first-of-type,
+.controls[data-mode=touch] dd:nth-of-type(2),.controls[data-mode=touch] .touch,
+.controls[data-mode=pad] dd:last-of-type,.controls[data-mode=pad] .pad{display:block}
 dl{padding:5px 6%}
 dl div{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:55px;padding-block:9px}
 dl div+div{border-top:1px solid var(--line)}
@@ -119,6 +122,7 @@ footer a{white-space:nowrap}
 .gate a:hover{color:var(--mint)}
 .gate .home{display:block;color:var(--lilac);margin-top:16px;font-size:.93rem}
 @media(max-width:960px){
+  .switch svg{display:block;margin:0 auto .25em}
   .fine .wrap{flex-direction:column;text-align:center;gap:5px}
   .section{gap:4%}
   .fine{font-size:1.23rem}
@@ -145,6 +149,7 @@ footer a{white-space:nowrap}
   footer{flex-direction:column;text-align:center;gap:0;padding-bottom:30px}
 }
 @media(max-width:420px){
+  .switch button{font-size:1.35rem}
   .brand span{width:6em}
   nav{gap:14px;font-size:1.28rem}
   .launch .spec{font-size:1.12rem}

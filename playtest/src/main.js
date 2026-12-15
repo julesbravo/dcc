@@ -1,4 +1,5 @@
 import {Controls} from './input.js'
+import {GamepadControls} from './gamepad.js'
 import {TouchControls,toggleFullscreen,preventGameZoom} from './touch.js'
 import {ArcadeSound} from './audio.js'
 import {Run} from './run.js'
@@ -26,7 +27,9 @@ class Cabinet extends Phaser.Scene {
     try{store=window.localStorage}catch{}
     this.run=new Run(audio,store)
     this.keys=new Controls(this,audio)
+    this.pads=new GamepadControls(this.input.gamepad,this.keys,audio)
     this.paint=new Paint(this.game.canvas.getContext('2d'),art)
+    this.paint.canPad=!!this.input.gamepad
     this.touch=new TouchControls(this.keys,audio,this.paint)
     this.game.events.on('postrender',()=>{
       if(__QA__&&this.manual)return
@@ -36,7 +39,7 @@ class Cabinet extends Phaser.Scene {
     this.game.events.on('blur',()=>{
       this.run.pause()
       this.touch.reset()
-      this.keys.clear()
+      this.pads.rearm=true
       audio.ac?.suspend().catch(()=>{})
     })
     this.input.keyboard.on('keydown-F',ev=>{
@@ -58,7 +61,7 @@ class Cabinet extends Phaser.Scene {
       if(tag===undefined||ev.button!==0)return
       audio.enable()
       if(tag==='back'){this.keys.edges.add('back');return}
-      if(this.paint.touch&&this.run.screen==='story'){this.keys.edges.add('attack');return}
+      if((ev.pointerType==='touch'||this.paint.touch)&&this.run.screen==='story'){this.keys.edges.add('attack');return}
       this.run.cursor=tag
       this.keys.edges.add('accept')
     })
@@ -70,6 +73,8 @@ class Cabinet extends Phaser.Scene {
   }
   update(time,delta){
     if(__QA__&&this.manual)return
+    // Sample Phaser once per render, even when no fixed simulation tick is due.
+    if(document.hasFocus())this.pads.poll(this.run)
     this.acc+=Math.min(.09,delta/1000)
     while(this.acc>=step){
       this.run.step(step,this.keys.frame())
@@ -79,9 +84,15 @@ class Cabinet extends Phaser.Scene {
     if(this.run.screen==='play'&&!this.run.quiet) audio.music(delta/1000,!!this.run.battle.boss,this.run.battle.room.area)
   }
   redraw(){
+    this.paint.pad=!!this.keys.pad&&!this.touch.fingers.size
     this.touch.sync(this.run)
     render(this.paint,this.run)
   }
+}
+// Some browsers expose the API but throw when the page is denied access.
+// Check once before Phaser starts its gamepad plugin.
+function gamepadAvailable(){
+  try{return !!navigator.getGamepads?.()}catch{return false}
 }
 async function prepare(sheet){
   // Decode the embedded WebP before play. An HTMLImageElement can defer
@@ -116,7 +127,7 @@ async function start(){
   new Phaser.Game({
     type:Phaser.CANVAS,width:1280,height:720,parent:'game',backgroundColor:'#070617',
     pixelArt:true,roundPixels:true,banner:false,audio:{noAudio:true},scene:Cabinet,
-    disableContextMenu:true,input:{keyboard:true,mouse:false,touch:false,gamepad:false}
+    disableContextMenu:true,input:{keyboard:true,mouse:false,touch:false,gamepad:gamepadAvailable()}
   })
 }
 start().catch(err=>{

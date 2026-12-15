@@ -1,14 +1,4 @@
-// Each axis gets its own binding so the same thumb can steer diagonally.
-// Distances are relative to the pad radius. Keep the center neutral.
-export function directions(x,y,menu=false){
-  const ax=Math.abs(x),ay=Math.abs(y)
-  if(Math.hypot(x,y)<.19)return []
-  const horizontal=x<0?'left':'right',vertical=y<0?'up':'down'
-  if(menu)return [ax>ay?horizontal:vertical]
-  if(ay<ax*.48)return [horizontal]
-  if(ax<ay*.48)return [vertical]
-  return [horizontal,vertical]
-}
+import {directions} from './input.js'
 
 export function toggleFullscreen(){
   if(document.fullscreenElement)document.exitFullscreen()?.catch(()=>{})
@@ -44,9 +34,10 @@ export class TouchControls {
     this.select=root.querySelector('#menu-keys [data-action=accept]')
     this.back=root.querySelector('#menu-keys [data-action=back]')
     // Touch laptops keep the keyboard layout until the player touches the game.
-    if(matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints && !matchMedia('(hover: hover)').matches))this.enable()
-    else window.addEventListener('pointerdown',e=>{
-      if(e.pointerType==='touch'&&!paint.touch)this.enable()
+    this.available=matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints>0 && !matchMedia('(hover: hover)').matches)
+    window.addEventListener('pointerdown',e=>{
+      keys.pad=null
+      if(e.pointerType==='touch')this.available=true
     },true)
     root.addEventListener('pointerdown',e=>this.start(e))
     root.addEventListener('pointermove',e=>this.move(e))
@@ -71,12 +62,14 @@ export class TouchControls {
     window.addEventListener('pagehide',()=>this.reset())
     document.addEventListener('visibilitychange',()=>{if(document.hidden)this.reset()})
   }
-  enable(){
-    document.body.classList.add('touch')
-    this.paint.touch=true
-    document.getElementById('controls').textContent='Tap a menu choice. Move with the left pad. Hold Attack to punch. Jump then Attack for a flying kick. Hold Bomb to aim and release to throw. Your own blast can hurt you. Pause is at the top right.'
-  }
   sync(run){
+    const touch=this.available&&!this.paint.pad
+    if(this.paint.touch!==touch){
+      this.paint.touch=touch
+      document.body.classList.toggle('touch',touch)
+      this.root.hidden=!touch
+      this.screen=null
+    }
     if(!this.paint.touch)return
     const screen=run.screen,muted=run.audio.muted,chase=!!run.battle?.room.chase
     // Let the player see Carl through the controls at either end of the arena.
@@ -108,7 +101,6 @@ export class TouchControls {
     this.back.textContent=screen==='confirm'?'STAY':screen==='pause'?'RESUME':'BACK'
     this.back.hidden=!['pause','select','confirm','result','defeat'].includes(screen)
     this.actions.querySelector('[data-action=special]').hidden=chase
-    this.root.hidden=false
   }
   start(e){
     if(e.button!==0)return

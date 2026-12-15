@@ -71,10 +71,17 @@ try{
     await page.evaluate(()=>Promise.all([...document.images].map(img=>{img.loading='eager';return img.decode()})))
     await shot('home',true)
     await page.locator('nav a[href="#how-to-play"]').click()
-    for(const mode of ['touch','keys']){
+    for(const mode of ['touch','pad','keys']){
       await page.locator('button[data-mode='+mode+']').click()
       assert.equal(await control.getAttribute('data-mode'),mode)
       assert.equal(await page.locator('dd:visible').count(),9)
+      const button={keys:'K',pad:'B',touch:'Bomb'}[mode]
+      const bomb=await page.locator('dd:visible').nth(6).innerText()
+      assert.equal(bomb.replace(/\s+/g,' '),'Hold '+button+' to aim. Release to throw.')
+      if(mode==='pad'){
+        assert.equal(await page.locator('dd:visible').nth(1).innerText(),'Left stick or D-pad')
+        await control.screenshot({path:'.cache/screens/site-'+kind+'-controller.png'})
+      }
     }
     assert.ok(!urls.some(u=>u.pathname.startsWith('/play')))
     assert.equal(await page.locator('a[href*="/play"]').count(),0)
@@ -109,7 +116,7 @@ try{
       await page.touchscreen.tap(b.x+b.width*.22,b.y+b.height*.73)
       await waitStatus('Seattle')
       await page.locator('.tools [data-action=accept]').tap()
-      await waitStatus('The false sign')
+      await waitStatus('Da Tutorial Guild')
       assert.ok(await page.locator('#pad').isVisible())
       for(const action of ['jump','attack','attack','special'])await page.locator('#actions [data-action='+action+']').tap()
       assert.equal(await page.evaluate(()=>visualViewport.scale),1)
@@ -119,7 +126,7 @@ try{
       await page.keyboard.press('Enter')
       await waitStatus('Seattle')
       await page.keyboard.press('Enter')
-      await waitStatus('The false sign')
+      await waitStatus('Da Tutorial Guild')
       await page.keyboard.press('j')
       await shot('fight')
       await page.keyboard.press('Escape')
