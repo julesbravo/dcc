@@ -5,11 +5,13 @@ import {ArcadeSound} from './audio.js'
 import {Run} from './run.js'
 import {Paint} from './paint.js'
 import {render} from './interface.js'
+import {ending} from './story.js'
 
 const root=document.getElementById('game')
 const art=window.ART
 const audio=new ArcadeSound()
 const step=1/60
+const links={discord:'https://discord.gg/ydv2H4cYEg',site:'https://'+ending.site}
 
 function announce(run){
   if(!run.events.length)return
@@ -17,6 +19,7 @@ function announce(run){
   let message=run.screen
   if(message==='story')message=run.beat.slice(2).join(' ')
   if(message==='play')message=run.battle.room.name
+  if(run.floorCleared)message=`Floor One clear! ${ending.teaser} ${ending.invite} ${ending.site}`
   document.getElementById('status').textContent=message
 }
 
@@ -54,17 +57,31 @@ class Cabinet extends Phaser.Scene {
       if(ev.pointerType==='touch')return
       const tag=target(ev)
       canvas.style.cursor=tag===undefined?'default':'pointer'
-      if(tag!==undefined)this.run.cursor=tag
+      if(typeof tag==='number')this.run.cursor=tag
     })
+    // Open links on release so touch browsers recognize the gesture.
+    let linkPress
     canvas.addEventListener('pointerdown',ev=>{
       const tag=target(ev)
       if(tag===undefined||ev.button!==0)return
+      if(links[tag]){
+        canvas.setPointerCapture(ev.pointerId)
+        linkPress={id:ev.pointerId,tag}
+        return
+      }
       audio.enable()
       if(tag==='back'){this.keys.edges.add('back');return}
       if((ev.pointerType==='touch'||this.paint.touch)&&this.run.screen==='story'){this.keys.edges.add('attack');return}
       this.run.cursor=tag
       this.keys.edges.add('accept')
     })
+    canvas.addEventListener('pointerup',ev=>{
+      if(linkPress?.id!==ev.pointerId)return
+      const {tag}=linkPress
+      linkPress=null
+      if(target(ev)===tag)window.open(links[tag],'_blank','noopener,noreferrer')
+    })
+    canvas.addEventListener('pointercancel',()=>{linkPress=null})
     // Mobile audio may stay suspended until the end of the first gesture.
     canvas.addEventListener('touchend',()=>audio.enable(),{passive:true})
     if(__QA__)window.cabinet=this

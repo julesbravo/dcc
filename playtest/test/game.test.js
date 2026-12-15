@@ -290,6 +290,23 @@ test('a charge into the ramp staggers the ball and damage releases a separate pa
   assert.equal(r.screen,'result')
 })
 
+test('the Floor Two teaser follows a full run even when the last scene is skipped',()=>{
+  const last=stages.length-1
+  for(const single of [false,true]){
+    for(const skip of [false,true]){
+      const r=play(last,stages[last].rooms.length-1)
+      r.single=single
+      r.advance()
+      assert.equal(r.scene,'finish')
+      assert.equal(r.floorCleared,false)
+      if(skip)press(r,'accept')
+      else tick(r,60*10)
+      assert.equal(r.screen,'result')
+      assert.equal(r.floorCleared,!single)
+    }
+  }
+})
+
 test('retries in the maze and the ballroom start at separate checkpoints',()=>{
   const r=play(3,4)
   tick(r,185)

@@ -194,6 +194,7 @@ export class Run {
     }
   }
   resume(){this.page(this.prev);this.pageTime=this.prevTime}
+  get floorCleared(){return this.screen==='result'&&!this.single}
   menuCount(){
     return ({title:3,select:5,pause:4,result:4,defeat:2,between:1})[this.screen]||0
   }

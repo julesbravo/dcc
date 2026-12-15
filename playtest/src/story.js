@@ -63,6 +63,11 @@ export const scenes={
     [2.85,'stairs','Carl','I knew there was a good kitty in there somewhere.']
   ]
 }
+export const ending={
+  teaser:'To be continued on Floor Two...',
+  invite:'Join our Discord for more updates!',
+  site:'dcc.julesbravo.com'
+}
 export const help=[
   ['WASD / ARROWS','Move in any direction. Dodge up or down.'],
   ['J','Hold for a jab, cross and uppercut.'],
