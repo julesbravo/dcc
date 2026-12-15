@@ -270,14 +270,18 @@ function hud(d,r,b){
     const clue=b.boss&&!b.boss.dead&&b.tip===b.room.tip
     strip(d,(clue?'MORDECAI    ':'')+b.tip,b.boss&&!b.boss.dead?68:337,gold)
   }else if(!b.won){
-    if(d.touch&&b.room.lesson===1)strip(d,t<5?'Slide the D-pad to move. Hold Attack to punch.':'Move left or right and tap Attack to kick.')
-    else if(d.touch&&b.room.lesson===2)strip(d,t<7?'Tap Bomb to throw. Break crates to refill.':'Slide from Jump to Attack for a flying kick.')
+    if(d.touch&&b.room.lesson===1)strip(d,t<5?'Slide on the D-pad. Hold Attack to punch.':'Move left or right and tap Attack to kick.')
     else if(d.pad&&b.room.lesson===1)strip(d,t<5?'Left stick or D-pad to move    /    Hold X to punch':'Move left or right + X to kick    /    A to jump')
-    else if(d.pad&&b.room.lesson===2)strip(d,t<7?'B throws a bomb. Break crates for food and refills.':'Jump, then press X for a flying kick.')
+    else if(b.room.lesson===2){
+      const key=d.pad?'B':d.touch?'Bomb':'K'
+      if(t<4)strip(d,'Hold '+key+' to aim. Release to throw.')
+      else if(t<7)strip(d,'Red circle? You’re in the blast. Move!',338,gold)
+      else if(d.pad)strip(d,'Press A, then X for a flying kick.')
+      else strip(d,d.touch?'Slide from Jump to Attack for a flying kick.':'Press SPACE, then J for a flying kick.')
+    }
     else if(b.room.lesson===1)strip(d,t<5?'WASD or arrows to move    /    Hold J to punch':'Move left or right + J to kick    /    SPACE to jump')
-    else if(b.room.lesson===2)strip(d,t<7?'K throws a bomb. Break crates for food and refills.':'Jump, then press J for a flying kick.')
-    else if(b.room.lesson===3&&t<6)strip(d,'Watch for !    Dodge up or down to avoid attacks.')
-    else if(b.room.hazard&&t>2&&t<6)strip(d,'Marked floor? Jump or lure a mob into it.',337,gold)
+    else if(b.room.lesson===3&&t<6)strip(d,'See a red diamond? Dodge up or down.')
+    else if(b.room.hazard&&t>2&&t<6)strip(d,'Jump the trap. Let a mob test it for you.',337,gold)
     else if(b.speech>0)strip(d,'DONUT   '+b.banter,337,gold)
     else if(b.cue>0&&!b.boss)strip(d,'WAVE '+(b.wave+1)+' / '+b.room.waves.length,337,cream)
   }

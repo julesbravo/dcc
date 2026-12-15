@@ -1,11 +1,20 @@
 import { enemies, lanes, clamp, approach, sign, generator, W, FRONT, BACK } from './stages.js'
 import {bossBrain} from './bosses.js'
-import {flyingKick,strikePoint} from './motion.js'
+import {flyingKick,strikePoint,shotHeight} from './motion.js'
 
-const {abs,max,min,round,cos,sin,PI}=Math
+const {abs,max,min,round}=Math
 const behind=(a,b)=> (b.x-a.x)*a.dir
 const striped=(a,b,d)=>abs(a.y-b.y)<d
 const inside=(a,b,r)=>Math.hypot(a.x-b.x,(a.y-b.y)*1.5)<=r
+export const bombRadius=100
+export const inBlast=(p,x,y)=>p.z<34&&inside(p,{x,y},bombRadius)
+function bombTarget(p,time){
+  // Sweep out and back. A quick tap clears Carl's feet in open space.
+  const far=min(340,p.dir>0?W-17-p.x:p.x-17),near=min(135,far)
+  const charge=1-abs((time/.9)%2-1)
+  const reach=near+(far-near)*charge
+  return {tx:p.x+p.dir*reach,ty:p.y}
+}
 const widthOf=e=>e.boss?e.size*.27:e.kind==='crate'?19:e.kind==='s'?15:e.size*.22
 export const moves={
   jab:   {span:.225,connect:.078, end:.16, reach:55,band:23,power:16,step:9},
@@ -33,7 +42,7 @@ export class Battle {
     this.scroll=0
     this.base=base
     this.player={x:room.chase?230:115,y:264,z:0,vz:0,dir:1,hp,bombs,inv:0,stun:0,vx:0,step:0,walk:false,
-      move:null,combo:0,chain:0,buffer:0,jumpBuf:0,attackBuf:0,air:false,ko:0}
+      move:null,combo:0,chain:0,aim:null,jumpBuf:0,attackBuf:0,air:false,ko:0}
     this.cat={x:this.player.x-63,y:248,z:0,dir:1,step:0,walk:false,still:0,path:[],trail:1,reverse:0}
     this.mobs=[]
     this.queue=[]
@@ -152,7 +161,14 @@ export class Battle {
       return
     }
     if(input.pressed.has('jump'))p.jumpBuf=.19
-    if(input.pressed.has('special')&&!this.cracking&&this.boss?.state!=='intro')p.buffer=.22
+    // Keep both edges through hit stop, including taps between simulation ticks.
+    if(input.pressed.has('special')&&!this.room.chase&&!this.cracking&&!this.knockout&&this.boss?.state!=='intro'){
+      p.aim={time:0,buffer:.22,released:false}
+    }
+    if(p.aim){
+      if(input.released?.has('special'))p.aim.released=true
+      else if(!input.special&&!p.aim.released)p.aim=null
+    }
     if(input.pressed.has('attack'))p.attackBuf=.14
     if(this.pause>0){this.pause-=dt;return}
     this.clock+=dt
@@ -198,31 +214,29 @@ export class Battle {
     p.inv=max(0,p.inv-dt);p.stun=max(0,p.stun-dt)
     p.vx=approach(p.vx,0,730*dt)
     p.x+=p.vx*dt
-    p.jumpBuf-=dt;p.buffer-=dt;p.attackBuf-=dt
+    p.jumpBuf-=dt;p.attackBuf-=dt
+    if(p.aim?.released&&(p.aim.buffer-=dt)<=0)p.aim=null
     p.chain-=dt
     if(p.chain<=0)p.combo=0
     const sprint=!!this.room.chase
     const dx=sprint&&this.won?1:i.x,dy=sprint&&this.won?0:i.y,norm=dx&&dy?.78:1
     if(!p.stun){
-      if(!p.move && dx)p.dir=dx
+      if(!p.move&&dx)p.dir=dx
       if(sprint)p.dir=1
       if(p.jumpBuf>0 && !p.air && (!p.move||p.move.t>=p.move.end)){
+        p.aim=null
         p.jumpBuf=0;p.air=true;p.vz=404;p.move=null;p.canFly=true
         if(dx&&!sprint)p.dir=dx
         this.effect('dust',p.x,p.y,.2)
         this.sound('jump')
       }
-      if(p.buffer>0&&p.bombs&&!p.air&&!sprint&&p.move&&p.move.kind!=='toss'&&p.move.t>=p.move.end){
+      if(p.aim&&p.bombs&&!p.air&&p.move&&p.move.kind!=='toss'&&p.move.t>=p.move.end){
         p.move=null
         if(dx)p.dir=dx
       }
       if(!p.move&&!this.cracking&&this.boss?.state!=='intro'){
-        if(p.buffer>0&&!p.air&&!sprint){
-          p.buffer=0
-          if(p.bombs)this.attack('toss')
-          else {this.sound('empty');this.tip=this.boss?'Out of bombs! Keep swinging.':'Out of bombs! Check a crate.';this.tipTime=1.3}
-        }
-        if(!p.move&&(p.attackBuf>0||i.attack)){
+        if(p.aim&&!p.air)this.readyBomb()
+        if(!p.move&&(!p.aim||p.air)&&(p.attackBuf>0||i.attack)){
           p.attackBuf=0
           if(p.air){
             if(p.canFly){this.attack('fly');p.canFly=false}
@@ -242,8 +256,8 @@ export class Battle {
         if(move.t<move.connect+.02)p.x+=move.step*p.dir*dt/(move.connect+.02)
         if(move.t>=move.connect&&move.t<=move.end){
           if(move.kind==='toss'){
-            if(!move.used)this.throwBomb()
-            move.used=true
+            if(move.target)this.throwBomb(move.target)
+            move.target=null
           } else if(move.kind!=='fly')this.strike(move)
         }
         if(move.t>=move.span)p.move=null
@@ -282,6 +296,10 @@ export class Battle {
     if(m?.kind==='fly'&&m.t>=m.connect&&m.t<=m.end&&(p.vz>0||p.z>=20))this.strike(m)
     if(p.x>247&&this.scroll<this.gate&&!this.room.chase){
       this.pan(min(this.gate-this.scroll,p.x-247,dt*300))
+    }
+    if(p.aim&&!p.aim.released&&p.bombs&&!p.stun&&!p.move&&!p.air){
+      p.aim.time+=dt
+      p.aim.target=bombTarget(p,p.aim.time)
     }
   }
   follow(dt){
@@ -328,6 +346,7 @@ export class Battle {
   pan(delta){
     this.scroll+=delta
     this.player.x-=delta
+    if(this.player.move?.target)this.player.move.target.tx-=delta
     this.cat.x-=delta
     for(const a of this.cat.path)a[0]-=delta
     for(const group of [this.boxes,this.fx,this.sparks,this.mobs,this.shots,this.traps,this.loot]){
@@ -364,11 +383,25 @@ export class Battle {
     }
     this.sound(kind==='toss'?'throw':'swing')
   }
-  throwBomb(){
+  readyBomb(){
+    const p=this.player
+    if(!p.bombs){
+      this.sound('empty')
+      this.tip=this.boss?'Out of bombs? Try feet.':'Out of bombs? Try crates.'
+      this.tipTime=1.3
+    }else if(p.aim.released){
+      // Commit the last visible marker, even if the player turns on release.
+      const target=p.aim.target??bombTarget(p,0)
+      p.dir=sign(target.tx-p.x)
+      this.attack('toss')
+      p.move.target=target
+    }else return
+    p.aim=null
+  }
+  throwBomb({tx,ty}){
     const p=this.player
     p.bombs--
-    const distance=clamp(this.mobs.reduce((d,e)=>!e.dead&&striped(e,p,43)&&behind(p,e)>0?min(d,behind(p,e)):d,153),46,180)
-    this.launch(p.x+p.dir*25,p.y,clamp(p.x+p.dir*distance,17,623),p.y,.45,'bomb',true)
+    this.launch(p.x+p.dir*25,p.y,tx,ty,.45,'bomb',true)
   }
   launch(x,y,tx,ty,span,type,friend=false,height=73){
     this.shots.push({x,y,from:x,fromY:y,tx,ty,span,type,friend,height,time:0,z:height})
@@ -475,6 +508,8 @@ export class Battle {
   }
   split(e){
     this.cracking=true
+    this.player.aim=null
+    if(this.player.move?.kind==='toss')this.player.move=null
     this.enter(e,'split',1.05)
     e.z=e.vx=e.vz=0
     this.boom(e.x,e.y-70,1.35)
@@ -489,7 +524,7 @@ export class Battle {
     p.hp=max(0,p.hp-amount)
     if(p.hp>0&&p.hp<=29)this.react('hurt','Carl? I don’t want to be alone.')
     p.inv=1.06;p.stun=.235;p.vx=dir*strength
-    p.move=null;p.combo=0
+    p.move=null;p.aim=null;p.combo=0
     if(p.air)p.vz=min(p.vz,28)
     this.shake=4.3;this.pause=.044;this.hitTime=0
     this.effect('hurt',p.x-dir*12,p.y-p.z-45,.19)
@@ -628,13 +663,14 @@ export class Battle {
       const t=min(1,q.time/q.span)
       q.x=q.from+(q.tx-q.from)*t
       q.y=q.fromY+(q.ty-q.fromY)*t
-      q.z=(1-t)*q.height+sin(t*PI)*(q.type==='lava'?16:43)
+      q.z=shotHeight(t,q.height,q.type)
       if(t<1)continue
       if(q.friend){
         this.boom(q.tx,q.ty-12)
+        if(inBlast(this.player,q.tx,q.ty))this.hurt(q,12,sign(this.player.x-q.tx))
         let count=0
         for(const e of this.mobs){
-          if(!e.dead&&inside(q,e,100+widthOf(e))){
+          if(!e.dead&&inside(q,e,bombRadius+widthOf(e))){
             this.hit(e,e.boss?91:82,sign(e.x-q.x),279,'bomb')
             count++
           }

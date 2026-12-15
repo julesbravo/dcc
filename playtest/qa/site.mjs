@@ -75,9 +75,11 @@ try{
       await page.locator('button[data-mode='+mode+']').click()
       assert.equal(await control.getAttribute('data-mode'),mode)
       assert.equal(await page.locator('dd:visible').count(),9)
+      const button={keys:'K',pad:'B',touch:'Bomb'}[mode]
+      const bomb=await page.locator('dd:visible').nth(6).innerText()
+      assert.equal(bomb.replace(/\s+/g,' '),'Hold '+button+' to aim. Release to throw.')
       if(mode==='pad'){
         assert.equal(await page.locator('dd:visible').nth(1).innerText(),'Left stick or D-pad')
-        assert.equal(await page.locator('dd:visible').nth(6).innerText(),'B')
         await control.screenshot({path:'.cache/screens/site-'+kind+'-controller.png'})
       }
     }

@@ -35,12 +35,14 @@ Connect a controller and press a button while the game has focus. The game uses 
 | Kick | Left or right + J | Left or right + X | Move sideways + Attack |
 | Jump | Space | A | Jump |
 | Flying kick | Space then J | A then X | Slide from Jump to Attack |
-| Throw a bomb | K | B | Bomb |
+| Aim a bomb, release to throw | Hold K | Hold B | Hold Bomb |
 | Next line / skip scene | J / Enter | A / B | Tap scene / Skip |
 | Pause or resume | Escape or P | Start / Menu | Pause / Resume |
 | Back | Escape | B | Back |
 | Retry after defeat | Enter or R | A on Retry Fight | Retry |
 | Toggle sound | M | Y on title or pause | Speaker on title or pause |
+
+Tap for a short throw or hold to sweep the arrow out and back. Release when it reaches your target. The blast circle turns red when you’re in it. Get clear before the bomb lands.
 
 Line up your feet with the enemy’s. Break crates for health and bombs. If you go down, retry the encounter and keep your score. Turn a phone sideways for a bigger view.
 

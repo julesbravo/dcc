@@ -138,8 +138,13 @@ test('select, next, skip, bomb, pause and retry each fire once per controller pr
   step()
   pad.B=true
   step(42)
-  assert.equal(run.battle.player.bombs,2)
+  assert.ok(run.battle.player.aim?.target)
+  assert.equal(run.battle.player.bombs,3)
+  assert.equal(run.battle.shots.length,0)
   pad.B=false
+  step(12)
+  assert.equal(run.battle.player.bombs,2)
+  assert.equal(run.battle.shots.length,1)
   pad.buttons[9]={pressed:true}
   step(8)
   assert.equal(run.screen,'pause')
@@ -203,6 +208,21 @@ test('unplugging drops only pad bindings, pauses play and allows the same slot t
   assert.ok(controls.frame().pressed.has('back'))
   keyboard.emit('keydown',{code:'KeyA'})
   assert.equal(controls.pad,null)
+})
+
+test('disconnecting a controller mid-aim after switching to keyboard cancels the throw',()=>{
+  const {pad,plugin,keyboard,run,step}=withPad()
+  run.fight(0)
+  pad.B=true
+  step(20)
+  assert.ok(run.battle.player.aim?.target)
+  keyboard.emit('keydown',{code:'KeyD'})
+  plugin.emit('disconnected',pad)
+  step(15)
+  assert.equal(run.screen,'play')
+  assert.equal(run.battle.player.aim,null)
+  assert.equal(run.battle.player.bombs,3)
+  assert.equal(run.battle.shots.length,0)
 })
 
 test('buttons held on refocus stay neutral until released',()=>{

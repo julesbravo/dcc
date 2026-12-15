@@ -37,7 +37,8 @@ export class Controls {
     this.held.delete(source)
     if (name && !this.down(name)) {
       if (cancel) this.edges.delete(name)
-      this.released.add(name)
+      // Losing a touch or controller during a hold must not trigger a throw.
+      if (!cancel || name !== 'special') this.released.add(name)
     }
   }
   down(name) {

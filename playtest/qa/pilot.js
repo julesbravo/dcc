@@ -42,7 +42,10 @@ export function pilot(game,opts={}){
       i.attack=true
     }
     if(opts.bombs&&p.bombs>0&&Math.abs(vy)<19&&dx<151&&p.dir===face&&
-        !p.move&&!p.air&&(a.boss||targets.filter(e=>dist(e)<128).length>=3))push('special')
+        !p.move&&!p.air&&(a.boss||targets.filter(e=>dist(e)<128).length>=3)){
+      push('special')
+      i.released.add('special')
+    }
   }
   return i
 }

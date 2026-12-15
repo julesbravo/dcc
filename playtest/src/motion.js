@@ -1,5 +1,10 @@
 import {clamp} from './stages.js'
 
+// The aiming dots and the moving projectile trace the same arc.
+export function shotHeight(t,height=73,type='bomb'){
+  return (1-t)*height+Math.sin(t*Math.PI)*(type==='lava'?16:43)
+}
+
 // In both outfits cel 14 is 71 units tall. The toe sits 56 units in
 // front of the pelvis, almost on its horizontal axis. Rotate around that
 // joint. Rendering and collision must use the same pose on the same tick.

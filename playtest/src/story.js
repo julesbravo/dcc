@@ -64,15 +64,15 @@ export const scenes={
   ]
 }
 export const help=[
-  ['WASD / ARROWS','Move and dodge between lanes'],
-  ['J','Punch. Hold to chain an uppercut.'],
-  ['LEFT / RIGHT + J','Kick through a crowd'],
-  ['SPACE','Jump over low attacks'],
-  ['SPACE THEN J','Flying kick'],
-  ['K','Throw a bomb. Smash crates to refill.'],
-  ['ENTER','Start, select or skip a scene'],
-  ['ESC / P','Pause or resume'],
-  ['M / F','Toggle sound or fullscreen']
+  ['WASD / ARROWS','Move in any direction. Dodge up or down.'],
+  ['J','Hold for a jab, cross and uppercut.'],
+  ['LEFT / RIGHT + J','Kick a mob back.'],
+  ['SPACE','Jump over low attacks and traps.'],
+  ['SPACE THEN J','A flying kick can bowl over a crowd.'],
+  ['K','Hold to aim a bomb. Release to throw.'],
+  ['ENTER','Start, select or skip a cutscene.'],
+  ['ESC / P','Pause or resume.'],
+  ['M / F','M toggles sound. F toggles fullscreen.']
 ]
 export const padHelp=[
   ['STICK / D-PAD','Move and dodge between lanes'],
@@ -80,19 +80,19 @@ export const padHelp=[
   ['LEFT / RIGHT + X','Kick through a crowd'],
   ['A (BOTTOM)','Jump over low attacks'],
   ['A THEN X','Flying kick'],
-  ['B (RIGHT)','Throw a bomb. Smash crates to refill.'],
+  ['B (RIGHT)','Hold to aim a bomb. Release to throw.'],
   ['A / B','Select or back. In scenes, next or skip.'],
   ['START / MENU','Pause or resume'],
   ['Y (TOP)','Toggle sound on the title or pause screen']
 ]
 export const touchHelp=[
-  ['D-PAD','Slide in any direction to move or dodge'],
-  ['ATTACK','Hold to chain punches into an uppercut'],
-  ['MOVE + ATTACK','Move left or right to kick'],
-  ['JUMP','Leap over low attacks and obstacles'],
-  ['JUMP TO ATTACK','Slide between buttons for a flying kick'],
-  ['BOMB','Throw a bomb. Smash crates to refill.'],
-  ['TAP SCENE','Advance dialogue. Tap Skip to skip it all.'],
-  ['PAUSE','Tap the pause icon at the top right'],
-  ['SOUND','Tap the speaker on the pause screen']
+  ['D-PAD','Slide to move. Dodge up or down.'],
+  ['ATTACK','Hold for a jab, cross and uppercut.'],
+  ['MOVE + ATTACK','Move left or right to kick a mob.'],
+  ['JUMP','Jump over low attacks and traps.'],
+  ['JUMP TO ATTACK','Slide your thumb for a flying kick.'],
+  ['BOMB','Hold to aim. Release to throw.'],
+  ['TAP SCENE','Tap for the next line. Skip ends the scene.'],
+  ['PAUSE','Tap the pause icon at the top right.'],
+  ['SOUND','Tap the speaker on the title or pause screen.']
 ]
