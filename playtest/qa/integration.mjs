@@ -66,6 +66,15 @@ try{
   await mkdir('.cache/screens',{recursive:true})
   const png=await page.evaluate(()=>cabinet.paint.c.canvas.toDataURL().split(',')[1])
   await writeFile('.cache/screens/verified-result.png',Buffer.from(png,'base64'))
+  // Follow both ending links without leaving the test or selecting Play Again.
+  await page.evaluate(()=>{
+    window.destinations=[]
+    window.open=url=>destinations.push(url)
+  })
+  await page.mouse.click(312,612)
+  await page.mouse.click(312,660)
+  assert.deepEqual(await page.evaluate(()=>destinations),['https://discord.gg/ydv2H4cYEg','https://dcc.julesbravo.com'])
+  assert.deepEqual(await page.evaluate(()=>[cabinet.run.cursor,...cabinet.keys.edges]),[0])
   await page.reload()
   await ready()
   await page.keyboard.press('ArrowDown')

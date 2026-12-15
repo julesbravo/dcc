@@ -1,7 +1,7 @@
 import {cream,red,aqua,gold,ink,lav,score} from './paint.js'
 import {battlefield,background,drawCarl,drawCat} from './world.js'
 import {stages,clamp,mod} from './stages.js'
-import {help,padHelp,touchHelp} from './story.js'
+import {ending,help,padHelp,touchHelp} from './story.js'
 import {awards} from './awards.js'
 import {cinema} from './cinema.js'
 
@@ -166,7 +166,7 @@ function panel(d,r){
   }
 }
 function results(d,r){
-  const end=r.screen==='result',floor=end&&!r.single
+  const end=r.screen==='result',floor=r.floorCleared
   menuBack(d,r,floor?8:6)
   d.text(floor?'FLOOR ONE CLEAR':'STAGE CLEAR',320,44,20,gold)
   d.talk(floor?'And the winner is, The Royal Court of Princess Donut!':stages[r.stage].name.toUpperCase(),320,74,20,aqua)
@@ -181,7 +181,14 @@ function results(d,r){
     d.text(String(v),556,118+n*23,n?9:12,n?cream:gold,'right')
   })
   if(end){
-    if(r.bestChanged)d.text('NEW BEST!',163,290,11,gold)
+    if(floor){
+      if(r.bestChanged)d.text('NEW BEST!',401,118,9,aqua)
+      d.text(ending.teaser.toUpperCase(),156,285,9,gold)
+      d.talk(ending.invite,156,306,18,cream)
+      d.talk(ending.site,156,330,22,aqua)
+      d.button('discord',32,294,248,24)
+      d.button('site',62,318,188,28)
+    }else if(r.bestChanged)d.text('NEW BEST!',163,290,11,gold)
     options(d,r,['PLAY AGAIN','STAGE SELECT','ACHIEVEMENTS','TITLE SCREEN'],428,252,239,26)
   }else {
     d.talk('Up next     '+stages[r.stage+1].name.toUpperCase(),427,266,20,gold)
