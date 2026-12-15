@@ -1,6 +1,6 @@
 import {clamp} from './stages.js'
 const {round,sin,cos,PI}=Math
-export const ink='#0e0b22',cream='#fff5cc',gold='#ffcf44',red='#ff4c49',aqua='#59f3ed',lav='#bdb6e4'
+export const ink='#0e0b22',cream='#fff5cc',gold='#ffcf44',red='#ff4c49',aqua='#59f3ed',lav='#bdb6e4',violet='#e59bff'
 export const score=value=>String(value).padStart(7,'0')
 export function surface(w,h){
   const el=document.createElement('canvas')

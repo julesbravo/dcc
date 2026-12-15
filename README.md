@@ -46,6 +46,8 @@ Tap for a short throw or hold to sweep the arrow out and back. Release when it r
 
 Line up your feet with the enemy’s. Break crates for health and bombs. If you go down, retry the encounter and keep your score. Turn a phone sideways for a bigger view.
 
+After the guild, monsters occasionally drop a tiara in a purple ring. Walk over it to give Donut **Magic Missile** for 10 seconds. She fires from her eyes in the direction she’s facing. Each missile hits the first monster in its path.
+
 ## Website and checks
 
 Run these commands from `playtest/`.

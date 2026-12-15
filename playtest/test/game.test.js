@@ -235,6 +235,112 @@ test('Donut crosses to the trailing side after reversing and clears the ground o
   assert.equal(cat.z,0)
 })
 
+test('a rare tiara drops once after the guild without displacing health or bombs',()=>{
+  for(const stage of [0,1]){
+    const r=play(stage),b=r.battle,p=b.player
+    b.wave=0
+    b.lootRoll=()=>0
+    for(let n=0;n<8;n++)b.hit(b.spawn('g',p.x,p.y,'mob'+n),99,1,0,'jab')
+    assert.deepEqual(b.loot.map(o=>o.item),stage?['magic','bomb','health']:['bomb','health'])
+    tick(r,20)
+    assert.equal(!!b.cat.magic,!!stage)
+    assert.deepEqual(b.loot.map(o=>o.item),['bomb','health'])
+    assert.equal(p.hp,120)
+    assert.equal(p.bombs,3)
+    r.retry()
+    assert.equal(r.battle.cat.magic,null)
+  }
+})
+
+test('Magic Missile lasts ten seconds of combat across pauses and room changes',()=>{
+  const r=play(1),b=r.battle
+  b.timer=60
+  let casts=0
+  r.audio.play=key=>{if(key==='missile')casts++}
+  b.drop(b.player.x,b.player.y,'magic')
+  tick(r,20)
+  assert.equal(b.cat.magic.time,10)
+  tick(r,60)
+  const remaining=b.cat.magic.time,x=b.shots[0].x
+  press(r,'back')
+  tick(r,120)
+  assert.equal(b.cat.magic.time,remaining)
+  assert.equal(b.shots[0].x,x)
+  press(r,'back')
+  b.win()
+  tick(r,30)
+  assert.equal(b.activeMagic,null)
+  assert.equal(b.shots.length,0)
+  r.advance()
+  r.battle.timer=60
+  assert.equal(r.battle.activeMagic.time,remaining)
+  tick(r,539)
+  assert.ok(r.battle.cat.magic)
+  tick(r,1)
+  assert.equal(r.battle.cat.magic,null)
+  tick(r,100)
+  assert.equal(casts,25)
+  assert.equal(r.battle.shots.length,0)
+})
+
+test('missiles fly straight from Donut’s eyes and only hit the first monster in her lane',()=>{
+  for(const dir of [1,-1]){
+    const r=play(1),b=r.battle,p=b.player,c=b.cat
+    b.gate=0;b.timer=60
+    Object.assign(p,{x:320,y:281,dir})
+    Object.assign(c,{x:p.x-dir*54,y:p.y,dir,trail:dir,still:2})
+    b.drop(p.x,p.y,'magic')
+    tick(r,20)
+    // Carl has turned, but Donut is still looking along her original trail.
+    p.dir=-dir
+    tick(r,1)
+    const q=b.shots[0]
+    assert.equal(q.dir,dir)
+    assert.equal(q.x,c.x+5*dir)
+    assert.equal(q.y-q.z,c.y-25)
+    const far=b.spawn('g',c.x+dir*188,c.y,'far')
+    const side=b.spawn('g',c.x+dir*54,c.y-44,'side')
+    const near=b.spawn('s',c.x+dir*142,c.y,'near')
+    const back=b.spawn('g',c.x-dir*91,c.y,'back')
+    back.hp=16
+    for(const e of b.mobs)b.enter(e,'recover',2)
+    tick(r,20)
+    assert.equal(c.dir,-dir)
+    assert.equal(near.hp,near.max-16)
+    assert.equal(far.hp,far.max)
+    assert.equal(side.hp,side.max)
+    assert.equal(back.hp,16)
+    assert.equal(b.shots.length,0)
+    tick(r,20)
+    assert.ok(back.dead)
+    assert.equal(r.points,back.points)
+    assert.equal(b.hits,2)
+    assert.equal(p.hp,120)
+    assert.equal(p.bombs,3)
+  }
+})
+
+test('an airborne missile keeps its height through scrolling and can pass above a Scatterer',()=>{
+  const r=play(1),b=r.battle,c=b.cat
+  b.drop(b.player.x,b.player.y,'magic')
+  tick(r,20)
+  c.z=48
+  tick(r,1)
+  const q=b.shots[0]
+  const far=b.spawn('e',c.x+194,c.y,'far')
+  const tall=b.spawn('e',c.x+170,c.y,'tall')
+  const low=b.spawn('s',c.x+64,c.y,'low')
+  const height=q.y-q.z
+  c.z=0
+  b.pan(25)
+  b.projectiles(.4)
+  assert.equal(low.hp,low.max)
+  assert.equal(tall.hp,tall.max-16)
+  assert.equal(far.hp,far.max)
+  assert.equal(b.fx.find(e=>e.type==='impact').y,height)
+  assert.equal(b.shots.length,0)
+})
+
 test('a close rising kick interrupts the Hoarder and a normal punch cannot',()=>{
   const {r,b,e}=boss(1)
   b.enter(e,'spew',1.4)

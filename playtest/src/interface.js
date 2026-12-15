@@ -1,4 +1,5 @@
-import {cream,red,aqua,gold,ink,lav,score} from './paint.js'
+import {cream,red,aqua,gold,ink,lav,violet,score} from './paint.js'
+import {magicMissile} from './battle.js'
 import {battlefield,background,drawCarl,drawCat} from './world.js'
 import {stages,clamp,mod} from './stages.js'
 import {ending,help,padHelp,touchHelp} from './story.js'
@@ -242,10 +243,20 @@ function hud(d,r,b){
   }else if(!b.boss){
     for(let j=0;j<b.room.waves.length;j++)d.rect(320-8*b.room.waves.length+j*16,47,13,3,j<=b.wave?gold:'#57506c')
   }
+  const magic=b.activeMagic
+  if(magic){
+    d.stepBox(10,55,181,24,'#0c0a20e6')
+    d.prop(8,30,75,17)
+    d.text('MAGIC MISSILE',49,65,8,violet,'left')
+    d.text(Math.ceil(magic.time)+'s',183,65,8,cream,'right')
+    d.rect(49,72,134,3,'#50266c')
+    d.rect(49,72,134*magic.time/magicMissile.duration,3,violet)
+  }
   if(b.hits>=3&&b.hitTime>0){
     const jig=b.hitTime>1.3?2:0
-    d.text(b.hits+' HITS',19,76-jig,11+jig,b.hits>=10?gold:cream,'left')
-    d.rect(19,84,b.hitTime*39,2,'#ff8157')
+    const y=magic?96:76
+    d.text(b.hits+' HITS',19,y-jig,11+jig,b.hits>=10?gold:cream,'left')
+    d.rect(19,y+8,b.hitTime*39,2,'#ff8157')
   }
   if(b.boss&&!b.boss.dead){
     const m=b.boss,weak=m.state==='weak'

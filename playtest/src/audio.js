@@ -39,17 +39,34 @@ export class ArcadeSound {
     if(!this.ac || this.muted) return
     const t = (this.stamp ?? this.ac.currentTime) + delay
     const gain = this.ac.createGain()
-    const s = kind==='noise' ? this.ac.createBufferSource() : this.ac.createOscillator()
-    if(kind==='noise') s.buffer=this.noise
+    const whoosh=kind==='whoosh'
+    const noise=kind==='noise'||whoosh
+    const s = noise ? this.ac.createBufferSource() : this.ac.createOscillator()
+    if(noise) s.buffer=this.noise
     else {
       s.type=kind
       s.frequency.setValueAtTime(f,t)
       s.frequency.exponentialRampToValueAtTime(to,t+d)
     }
     gain.gain.setValueAtTime(0.001,t)
-    gain.gain.linearRampToValueAtTime(level,t+0.004)
+    if(whoosh){
+      // Swell into the launch, then sweep the air down as the bolt passes.
+      const filter=this.ac.createBiquadFilter()
+      const peak=t+d*.16
+      filter.type='bandpass'
+      filter.Q.value=1.4
+      filter.frequency.setValueAtTime(f*.4,t)
+      filter.frequency.exponentialRampToValueAtTime(f,peak)
+      filter.frequency.exponentialRampToValueAtTime(to,t+d)
+      gain.gain.linearRampToValueAtTime(level,peak)
+      gain.gain.linearRampToValueAtTime(level*.4,t+d*.53)
+      s.connect(filter).connect(gain)
+    }else{
+      gain.gain.linearRampToValueAtTime(level,t+.004)
+      s.connect(gain)
+    }
     gain.gain.exponentialRampToValueAtTime(0.001,t+d)
-    s.connect(gain).connect(this.bus)
+    gain.connect(this.bus)
     this.voices.add(s)
     s.onended=()=>this.voices.delete(s)
     s.start(t)
@@ -112,6 +129,11 @@ export class ArcadeSound {
       case 'achievement':[659,988,784,1175].forEach((n,i)=>b(n,n,.21,'square',.12,i*.075));break
       case 'smack': b(246,40,.138,'triangle',.99);b(120,38,.19,'sine',.68);noise(.109,.46);break
       case 'throw':b(291,651,.14,'triangle',.28);noise(.14,.16);break
+      case 'missile':
+        b(1020,130,.29,'whoosh',.68)
+        b(830,277,.18,'triangle',.22)
+        b(1109,554,.1,'sine',.06,.018)
+        break
       case 'crash':b(162,38,.49,'triangle',.93);noise(.36,.55);break
       case 'foot': noise(.03,.038);b(130,44,.05,'sine',.2);break
       case 'land': noise(.075,.13);b(119,33,.12,'sine',.46);break
