@@ -1,7 +1,7 @@
 import {mod,generator,clamp} from './stages.js'
-import {flyingKick,strikePoint,shotHeight} from './motion.js'
-import {bombRadius,inBlast} from './battle.js'
-import {surface,ink,cream,red,gold,aqua} from './paint.js'
+import {catPose,flyingKick,strikePoint,shotHeight} from './motion.js'
+import {bombRadius,inBlast,magicMissile} from './battle.js'
+import {surface,ink,cream,red,gold,aqua,violet} from './paint.js'
 
 const {abs,sin,cos,PI,round,min,max,floor}=Math
 // atlas, vertical crop, repeat width, floor palette, light, atmosphere
@@ -221,21 +221,34 @@ export function drawCarl(d,p,clock,early=false,scale=1){
     d.sprite(file,i,p.x,y,h,p.dir,a,angle,p.stun>.1?'#ff8e86':'',.54)
   })
 }
-export function drawCat(d,c,t,crowned,speak=false,scale=1){
-  let index=0,y=c.y-(c.z||0)
-  if(c.z>5){
-    index=crowned?(c.vz>85?11:8):c.vz>85?3:1
-  }else if(c.walk){
-    const f=floor(c.step)%4
-    index=crowned?8+f:[1,2,2,3][f]
-    if(f===0||f===3)y-=scale*3
-  }else if(crowned){
-    index=c.still<.11?4:c.still<1.2?5:6
-    if(speak)index=floor(t*6)%2?7:6
-  }
-  const heights=[31,24,27,29,31,31,34,35,24,26,26,28]
-  d.sprite('court',index,c.x,y,heights[index]*scale,c.dir,.57)
+export function drawCat(d,c,t,crowned,speak=false,scale=1,magic=null){
+  const {index,y,height,eyeX,eyeY}=catPose(c,t,crowned,speak,scale)
+  d.sprite('court',index,c.x,y,height,c.dir,.57)
   if(crowned&&index===6)d.glint(c.x+c.dir*6*scale,y-34*scale,3,t)
+  if(magic){
+    const flash=clamp(1-(magicMissile.interval-magic.cool)*9,0,1)
+    d.oval(eyeX,eyeY,6+flash*3,4+flash*2,'#b23aff80')
+    d.star(eyeX,eyeY,2+flash*4,violet)
+    d.rect(eyeX-1,eyeY-1,2,2,'#fff')
+    d.star(eyeX+c.dir*5,eyeY-1,1+flash*2,cream)
+  }
+}
+function drawMissile(d,q){
+  const x=round(q.x),y=round(q.y-q.z),dir=q.dir
+  // Grow the trail gradually so it clears Donut's face even at a sprint.
+  const trail=min(36,q.time*180)
+  if(!trail)return
+  d.rect(x,y-2,-dir*trail,4,'#8424db')
+  d.rect(x,y-1,-dir*trail*.74,2,violet)
+  for(let i=6;i<=trail;i+=6){
+    const dy=sin(q.time*28-i*.23)*i*.18
+    d.rect(x-dir*i,y+dy,2,2,i%12?violet:cream)
+    d.rect(x-dir*i,y-dy,2,2,'#9c65ff')
+  }
+  d.oval(x,y,11,9,'#c267ff55')
+  d.stepBox(x-7,y-5,13,10,'#8d30e4',3)
+  d.stepBox(x-5,y-3,10,6,violet,2)
+  d.star(x,y,5+sin(q.time*33),cream)
 }
 function selectEnemy(e){
   const k=e.kind,s=e.state
@@ -391,14 +404,17 @@ function effect(d,e){
         d.oval(x,y,e.size*t,e.size*t*.56,'#ffe4bb',4-t*3)
         break
       case 'impact':case 'hurt':
-        d.impact(x,y,e.big?20:12,t,e.type==='hurt'?red:'#ffb220')
+        d.impact(x,y,e.big?20:12,t,e.type==='hurt'?red:e.magic?violet:'#ffb220')
         break
       case 'dust':
         for(let i=0;i<4;i++)d.oval(x+sin(7+i*84)*18*t,y-3-t*(i+1)*3,3+t*4,2+t*2,'#eee7ed69')
         break
-      case 'value':case 'gain':case 'shout':
-        d.text(e.text,clamp(x,28,612),max(59,y-t*28-14),e.type==='shout'?13:8,e.type==='gain'?aqua:gold)
+      case 'value':case 'gain':case 'shout':{
+        const size=e.type==='shout'?13:8,margin=max(28,e.text.length*size/2+2)
+        const color=e.magic?violet:e.type==='gain'?aqua:gold
+        d.text(e.text,clamp(x,margin,640-margin),max(59,y-t*28-14),size,color)
         break
+      }
     }
   })
 }
@@ -555,14 +571,25 @@ export function battlefield(d,b){
     emit(o.y+2,()=>{
       const y=o.y-7-abs(sin(o.time*8))*(o.time<.39?30:3)
       d.oval(o.x,y-12,15,15,ink)
-      d.oval(o.x,y-12,15,15,o.item==='bomb'?gold:aqua,1.6)
-      d.prop(o.item==='bomb'?6:5,o.x,y-3,20)
+      if(o.item==='magic'){
+        d.oval(o.x,y-12,18+sin(t*8),18+sin(t*8),'#c267ff55')
+        d.oval(o.x,y-12,15,15,violet,2)
+        d.prop(8,o.x,y-5,16)
+        d.glint(o.x+13,y-6,5,t*3+1)
+      }else{
+        d.oval(o.x,y-12,15,15,o.item==='bomb'?gold:aqua,1.6)
+        d.prop(o.item==='bomb'?6:5,o.x,y-3,20)
+      }
       d.glint(o.x-11,y-20,4,t*2)
     })
   }
   const target=p.aim?.target??p.move?.target
   if(target)blastZone(d,p,target)
   for(const q of b.shots){
+    if(q.type==='missile'){
+      emit(q.y+24,()=>drawMissile(d,q))
+      continue
+    }
     if(q.friend)blastZone(d,p,q)
     else telegraph(d,q.tx,q.ty,q.type==='lava'?33:48,t)
     d.shadow(q.x,q.y,12)
@@ -589,7 +616,7 @@ export function battlefield(d,b){
   d.shadow(cat.x,cat.y,20)
   d.shadow(p.x,p.y,37-p.z*.13)
   d.oval(p.x,p.y,32,6,'#51fcea9f',1.4)
-  emit(min(p.y-.5,cat.y),()=>drawCat(d,cat,t,b.stage>0,b.speech>0))
+  emit(min(p.y-.5,cat.y),()=>drawCat(d,cat,t,b.stage>0,b.speech>0,1,b.activeMagic))
   emit(p.y+.1,()=>drawCarl(d,p,t,!b.stage))
   sprites.sort((a,b)=>a.y-b.y)
   for(const o of sprites)o.fn()
@@ -602,7 +629,7 @@ export function battlefield(d,b){
   }
   for(const e of b.fx)effect(d,e)
   for(const f of b.sparks){
-    const palettes={red:['#ff505c','#b31037','#601938'],fire:[gold,'#ff732c',cream],wood:['#aa532b','#ffb547'],mint:[cream,aqua],rock:['#cbacc5','#865c7f'],gold:[gold,cream]}
+    const palettes={red:['#ff505c','#b31037','#601938'],fire:[gold,'#ff732c',cream],wood:['#aa532b','#ffb547'],mint:[cream,aqua],magic:[violet,cream,'#9c65ff'],rock:['#cbacc5','#865c7f'],gold:[gold,cream]}
     const pal=palettes[f.color]||palettes.gold
     d.rect(f.x,f.y,f.size,f.size+1,pal[f.size%pal.length])
   }

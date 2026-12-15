@@ -5,6 +5,28 @@ export function shotHeight(t,height=73,type='bomb'){
   return (1-t)*height+Math.sin(t*Math.PI)*(type==='lava'?16:43)
 }
 
+// Height and near-eye offsets from the foot anchor in each trimmed court cel.
+const catFrames=[
+  [31,7,19],[24,9,13],[27,7,16],[29,7,25],
+  [31,7,21],[31,10,22],[34,5,25],[35,4,27],
+  [24,12,16],[26,12,17],[26,10,17],[28,9,20]
+]
+export function catPose(c,t,crowned,speak=false,scale=1){
+  let index=0,y=c.y-(c.z||0)
+  if(c.z>5){
+    index=crowned?(c.vz>85?11:8):c.vz>85?3:1
+  }else if(c.walk){
+    const f=Math.floor(c.step)%4
+    index=crowned?8+f:[1,2,2,3][f]
+    if(f===0||f===3)y-=scale*3
+  }else if(crowned){
+    index=c.still<.11?4:c.still<1.2?5:6
+    if(speak)index=Math.floor(t*6)%2?7:6
+  }
+  const [height,dx,dz]=catFrames[index]
+  return {index,y,height:height*scale,eyeX:c.x+c.dir*dx*scale,eyeY:y-dz*scale}
+}
+
 // In both outfits cel 14 is 71 units tall. The toe sits 56 units in
 // front of the pelvis, almost on its horizontal axis. Rotate around that
 // joint. Rendering and collision must use the same pose on the same tick.

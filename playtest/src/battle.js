@@ -1,6 +1,6 @@
 import { enemies, lanes, clamp, approach, sign, generator, W, FRONT, BACK } from './stages.js'
 import {bossBrain} from './bosses.js'
-import {flyingKick,strikePoint,shotHeight} from './motion.js'
+import {catPose,flyingKick,strikePoint,shotHeight} from './motion.js'
 
 const {abs,max,min,round}=Math
 const behind=(a,b)=> (b.x-a.x)*a.dir
@@ -16,6 +16,7 @@ function bombTarget(p,time){
   return {tx:p.x+p.dir*reach,ty:p.y}
 }
 const widthOf=e=>e.boss?e.size*.27:e.kind==='crate'?19:e.kind==='s'?15:e.size*.22
+export const magicMissile={duration:10,interval:.4,speed:480,power:16,chance:.035}
 export const moves={
   jab:   {span:.225,connect:.078, end:.16, reach:55,band:23,power:16,step:9},
   cross: {span:.245,connect:.09,  end:.18, reach:61,band:25,power:19,step:14},
@@ -27,13 +28,17 @@ export const moves={
 export const blank=()=>({x:0,y:0,pressed:new Set(),released:new Set()})
 
 export class Battle {
-  constructor(run,stage,index,room,{hp=120,bombs=3,base=0,retry=false}={}){
+  constructor(run,stage,index,room,{hp=120,bombs=3,magic=null,base=0,retry=false}={}){
     this.run=run
     this.stage=stage
     this.index=index
     this.room=room
     this.id=stage+'/'+index+'/'
-    this.random=generator(123+stage*1069+index*41)
+    const seed=123+stage*1069+index*41
+    this.random=generator(seed)
+    // Loot rolls must not change wave placement, attack timing or hazards.
+    this.lootRoll=generator(seed+7)
+    this.magicDropped=false
     this.clock=0
     this.wall=0
     this.gate=room.boss||room.chase?0:index?365:185
@@ -43,7 +48,7 @@ export class Battle {
     this.base=base
     this.player={x:room.chase?230:115,y:264,z:0,vz:0,dir:1,hp,bombs,inv:0,stun:0,vx:0,step:0,walk:false,
       move:null,combo:0,chain:0,aim:null,jumpBuf:0,attackBuf:0,air:false,ko:0}
-    this.cat={x:this.player.x-63,y:248,z:0,dir:1,step:0,walk:false,still:0,path:[],trail:1,reverse:0}
+    this.cat={x:this.player.x-63,y:248,z:0,dir:1,step:0,walk:false,still:0,path:[],trail:1,reverse:0,magic}
     this.mobs=[]
     this.queue=[]
     this.wave=-1
@@ -196,6 +201,7 @@ export class Battle {
       this.projectiles(dt)
       this.environment(dt)
       this.progress(dt)
+      if(this.activeMagic)this.cast(dt)
     }
     if(p.hp>0)this.pickups(dt)
     if(p.hp<=0&&!this.knockout){
@@ -431,7 +437,8 @@ export class Battle {
       const weak=(mouth&&foot.height>=106)||
         (e.kind==='juicer'&&e.state==='flex')
       if(weak)this.stagger(e)
-      this.hit(e,m.power,p.dir,m.launch||0,m.kind,foot||strikePoint(m))
+      const point=foot||strikePoint(m)
+      this.hit(e,m.power,p.dir,m.launch||0,m.kind,{x:p.x+p.dir*point.reach,y:p.y-point.height})
       total++
     }
     if(total){
@@ -452,7 +459,6 @@ export class Battle {
   }
   hit(e,dmg,dir,launch,kind,point=null){
     if(e.dead||e.state==='intro'||e.state==='split')return
-    const p=this.player
     const weak=e.state==='weak'
     const armored=e.boss||((e.elite||e.kind==='e')&&e.state==='wind'&&!launch)
     const amount=round(dmg*(weak?2.65:1))
@@ -467,10 +473,10 @@ export class Battle {
       if(this.hits===18)this.react('combo','That had better make the recap.')
     }
     const w=widthOf(e)
-    const px=point?clamp(p.x+dir*point.reach,e.x-w,e.x+w):e.x-dir*w
-    const py=point?clamp(p.y-point.height,e.y-e.z-e.size+4,e.y-e.z-5):e.y-e.z-min(e.size*.72,46)
-    this.effect('impact',px,py,.155,{dir,big:!!launch||weak})
-    this.burst(px,py,launch?9:4,'red',dir)
+    const px=point?clamp(point.x,e.x-w,e.x+w):e.x-dir*w
+    const py=point?clamp(point.y,e.y-e.z-e.size+4,e.y-e.z-5):e.y-e.z-min(e.size*.72,46)
+    this.effect('impact',px,py,.155,{dir,big:!!launch||weak,magic:kind==='missile'})
+    this.burst(px,py,launch?9:4,kind==='missile'?'magic':'red',dir)
     this.sound(launch||weak?'smack':'hit')
     if(e.hp===0){
       if(e.kind==='swine'){
@@ -496,6 +502,11 @@ export class Battle {
     if(!e.boss&&!e.summon){
       if(this.elim%8===0)this.drop(e.x,e.y,'health')
       else if(this.elim%5===0)this.drop(e.x,e.y,'bomb')
+      // Leave at least one wave for Donut to fight after the drop.
+      else if(this.stage&&!this.magicDropped&&this.wave<this.room.waves.length-1&&this.lootRoll()<magicMissile.chance){
+        this.magicDropped=true
+        this.drop(e.x,e.y,'magic')
+      }
     }
     if(kind==='trap')this.award('WORKPLACE INCIDENT')
     if(kind==='fly')this.award('EXPRESS DELIVERY')
@@ -657,14 +668,51 @@ export class Battle {
       e.cool=this.rnd(.4,.87)+(range?.45:0)
     }
   }
+  // Save unused time for the next fight during room clears, chases and boss intros.
+  get activeMagic(){
+    if(this.won||this.room.chase||this.player.hp<=0||this.cracking||this.boss?.state==='intro')return null
+    return this.cat.magic
+  }
+  cast(dt){
+    const c=this.cat,magic=c.magic
+    if((magic.cool-=dt)<=0){
+      const {eyeX,eyeY}=catPose(c,this.clock,this.stage>0,this.speech>0)
+      this.shots.push({type:'missile',friend:true,x:eyeX,y:c.y,z:c.y-eyeY,dir:c.dir,time:0})
+      magic.cool+=magicMissile.interval
+      this.sound('missile')
+    }
+    if((magic.time-=dt)<=0)c.magic=null
+  }
+  missileStep(q,dt){
+    // Sweep to the first edge crossed, regardless of monster spawn order.
+    let target=null,nearest=min(magicMissile.speed*dt,q.dir>0?W-q.x:q.x)
+    for(const e of this.mobs){
+      if(e.dead||e.state==='intro'||e.state==='split'||!striped(q,e,e.boss?32:22))continue
+      if(q.z<e.z-3||q.z>e.z+e.size+3)continue
+      const dx=behind(q,e),distance=max(0,dx-widthOf(e))
+      if(dx<0||distance>nearest)continue
+      target=e
+      nearest=distance
+    }
+    q.x+=q.dir*nearest
+    if(target){
+      this.hit(target,magicMissile.power,q.dir,0,'missile',{x:q.x,y:q.y-q.z})
+      q.dead=true
+    }else if(q.x<=0||q.x>=W)q.dead=true
+  }
   projectiles(dt){
     for(const q of this.shots){
       q.time+=dt
+      if(q.type==='missile'){
+        this.missileStep(q,dt)
+        continue
+      }
       const t=min(1,q.time/q.span)
       q.x=q.from+(q.tx-q.from)*t
       q.y=q.fromY+(q.ty-q.fromY)*t
       q.z=shotHeight(t,q.height,q.type)
       if(t<1)continue
+      q.dead=true
       if(q.friend){
         this.boom(q.tx,q.ty-12)
         if(inBlast(this.player,q.tx,q.ty))this.hurt(q,12,sign(this.player.x-q.tx))
@@ -687,7 +735,7 @@ export class Battle {
         if(this.player.z<34&&inside(q,this.player,burning?41:60))this.hurt(q,12,sign(this.player.x-q.x))
       }
     }
-    this.shots=this.shots.filter(q=>q.time<q.span)
+    this.shots=this.shots.filter(q=>!q.dead)
   }
   environment(dt){
     const h=this.room.hazard,p=this.player
@@ -740,10 +788,13 @@ export class Battle {
         p.hp=min(120,p.hp+34)
       }
       else if(o.item==='bomb'&&p.bombs<3)p.bombs++
+      else if(o.item==='magic')this.cat.magic={time:magicMissile.duration,cool:0}
       else return true
       this.sound('pick')
-      this.effect('gain',o.x,o.y-25,.72,{text:o.item==='health'?'+ HP':'+ BOMB'})
-      this.burst(o.x,o.y-15,7,'mint')
+      const magic=o.item==='magic'
+      if(magic)this.effect('gain',this.cat.x,this.cat.y-this.cat.z-40,.72,{text:'MAGIC MISSILE!',magic})
+      else this.effect('gain',o.x,o.y-25,.72,{text:o.item==='health'?'+ HP':'+ BOMB'})
+      this.burst(o.x,o.y-15,7,magic?'magic':'mint')
       return false
     })
   }

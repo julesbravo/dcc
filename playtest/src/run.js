@@ -158,7 +158,7 @@ export class Run {
     const b=this.battle, st=stages[this.stage],n=this.index+1
     if(n<st.rooms.length){
       const room=st.rooms[n]
-      const go=()=>this.fight(n,{base:b.base+b.scroll+503,
+      const go=()=>this.fight(n,{base:b.base+b.scroll+503,magic:b.cat.magic,
         hp:Math.min(120,b.player.hp+(room.boss?42:5)),bombs:Math.min(3,b.player.bombs+(room.boss?1:0))})
       if(room.before)this.playScene(room.before,go)
       else go()
