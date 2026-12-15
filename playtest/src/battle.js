@@ -464,7 +464,7 @@ export class Battle {
       this.best=max(this.best,this.hits)
       this.run.maxCombo=max(this.run.maxCombo,this.hits)
       if(this.hits>=12)this.award('UNPAID OVERTIME')
-      if(this.hits===18)this.react('combo','I would applaud, Carl, but I have paws.')
+      if(this.hits===18)this.react('combo','That had better make the recap.')
     }
     const w=widthOf(e)
     const px=point?clamp(p.x+dir*point.reach,e.x-w,e.x+w):e.x-dir*w
@@ -522,7 +522,7 @@ export class Battle {
     if(p.inv>0||this.won||this.knockout||p.hp<=0||this.cracking)return false
     this.unhurt=false
     p.hp=max(0,p.hp-amount)
-    if(p.hp>0&&p.hp<=29)this.react('hurt','CARL. You’re bleeding through the little hearts!')
+    if(p.hp>0&&p.hp<=29)this.react('hurt','Carl? I don’t want to be alone.')
     p.inv=1.06;p.stun=.235;p.vx=dir*strength
     p.move=null;p.aim=null;p.combo=0
     if(p.air)p.vz=min(p.vz,28)
@@ -554,7 +554,7 @@ export class Battle {
             e.bowled.add(next)
             this.hit(next,19,sign(e.vx),138,'bowl')
             this.award('GOBLIN BOWLING')
-            this.react('bowl','Nine more and you’ve got a strike!')
+            this.react('bowl','Oh, do use that one again.')
           }
         }
       }
@@ -678,7 +678,7 @@ export class Battle {
         for(const box of this.boxes)if(!box.dead&&inside(q,box,115))this.breakBox(box)
         if(count>=3){
           this.award('PERCUSSIVE MAINTENANCE')
-          this.react('blast','CARL! I felt that in my whiskers!')
+          this.react('blast','I do like it when you blow stuff up.')
         }
       } else {
         const burning=q.type==='lava'
@@ -736,7 +736,7 @@ export class Battle {
       if(o.time<(this.room.chase?.13:.32)||p.z>34||!inside(o,p,39))return true
       if(o.item==='health'&&p.hp<120){
         if(p.hp<30)this.award('FIVE-SECOND RULE')
-        this.react('food','I saw where that came from. Did you?')
+        this.react('food','And you won’t let me on the counter.')
         p.hp=min(120,p.hp+34)
       }
       else if(o.item==='bomb'&&p.bombs<3)p.bombs++

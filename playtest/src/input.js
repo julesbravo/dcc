@@ -1,4 +1,4 @@
-// Keyboard and touch share one action state. Each physical source has its own ID.
+// Keyboard, touch and controllers share one action state. Each source has its own ID.
 export const layout = {
   left: ['KeyA','ArrowLeft'], right: ['KeyD','ArrowRight'],
   up: ['KeyW','ArrowUp'], down: ['KeyS','ArrowDown'],
@@ -7,6 +7,7 @@ export const layout = {
   restart: ['KeyR'], help: ['KeyC'], full: ['KeyF']
 }
 export class Controls {
+  pad = null
   held = new Map()
   edges = new Set()
   released = new Set()
@@ -18,6 +19,7 @@ export class Controls {
     kb.addCapture('UP,DOWN,LEFT,RIGHT,SPACE,ENTER')
     kb.on('keydown', e => {
       if (e.ctrlKey || e.altKey || e.metaKey || e.repeat || !keys.has(e.code)) return
+      this.pad = null
       audio.enable()
       this.press(e.code, keys.get(e.code))
     })
@@ -30,12 +32,13 @@ export class Controls {
     if (!this.down(name)) this.edges.add(name)
     this.held.set(source, name)
   }
-  release(source, canceled = false) {
+  release(source, cancel = false) {
     const name = this.held.get(source)
     this.held.delete(source)
     if (name && !this.down(name)) {
-      if (canceled) this.edges.delete(name)
-      else this.released.add(name)
+      if (cancel) this.edges.delete(name)
+      // Losing a touch or controller during a hold must not trigger a throw.
+      if (!cancel || name !== 'special') this.released.add(name)
     }
   }
   down(name) {
@@ -57,4 +60,15 @@ export class Controls {
     this.edges.clear()
     this.released.clear()
   }
+}
+
+// Both thumb controls steer in eight directions, or one at a time in menus.
+export function directions(x,y,menu=false,deadZone=.19){
+  const ax=Math.abs(x),ay=Math.abs(y)
+  if(Math.hypot(x,y)<deadZone)return []
+  const horizontal=x<0?'left':'right',vertical=y<0?'up':'down'
+  if(menu)return [ax>ay?horizontal:vertical]
+  if(ay<ax*.48)return [horizontal]
+  if(ax<ay*.48)return [vertical]
+  return [horizontal,vertical]
 }

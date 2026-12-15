@@ -2,8 +2,22 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {gunzipSync} from 'node:zlib'
 import {randomBytes} from 'node:crypto'
-import {buildPassword,protect} from '../tools/protect.mjs'
+import {buildPassword,configuredPassword,protect} from '../tools/protect.mjs'
+import {mkdtemp,writeFile,rm} from 'node:fs/promises'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
 import {passwordKey} from '../site/crypto.js'
+
+test('only local builds fall back to the optional password file',async t=>{
+  const dir=await mkdtemp(join(tmpdir(),'dcc-env-'))
+  t.after(()=>rm(dir,{recursive:true,force:true}))
+  const file=join(dir,'.env')
+  assert.equal(await configuredPassword({},file),'')
+  await writeFile(file,'PLAYTEST_PASSWORD="local preview value"\n')
+  assert.equal(await configuredPassword({},file),'local preview value')
+  assert.equal(await configuredPassword({PLAYTEST_PASSWORD:'explicit value'},file),'explicit value')
+  assert.equal(await configuredPassword({CF_PAGES:'1'},file),'')
+})
 
 test('Pages refuses to build with a missing, blank or short password',async()=>{
   for(const value of [undefined,'   ','too-short']){

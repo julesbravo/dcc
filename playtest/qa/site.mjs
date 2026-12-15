@@ -4,20 +4,23 @@ import {createHash} from 'node:crypto'
 import {readFile,mkdir} from 'node:fs/promises'
 import {gunzipSync} from 'node:zlib'
 import {passwordKey} from '../site/crypto.js'
+import {configuredPassword} from '../tools/protect.mjs'
 import assert from 'node:assert/strict'
 
 const base=new URL(process.argv[2]||'http://127.0.0.1:8787/').origin
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex')
 const gameHash=sha(await readFile('../Dungeon Crawler Carl.html'))
 const local=['127.0.0.1','localhost','[::1]'].includes(new URL(base).hostname)
-const password=process.env.PLAYTEST_PASSWORD?.trim()||(local?(await readFile('.cache/preview-password','utf8')).trim():'')
+const trusted=local||base==='https://dcc.julesbravo.com'
+const configured=trusted?await configuredPassword(process.env):process.env.PLAYTEST_PASSWORD?.trim()
+const password=configured||(local?(await readFile('.cache/preview-password','utf8')).trim():'')
 const invite='https://discord.gg/ydv2H4cYEg'
 const safari=process.env.BROWSER==='webkit'
 const browser=safari?await webkit.launch():await chromium.launch({channel:'chrome'})
 try{
   await mkdir('.cache/screens',{recursive:true})
   const visit=await browser.newContext({baseURL:base})
-  for(const path of ['/.env.dev','/playtest/.env.dev','/.cache/preview-password','/src/main.js','/wrangler.jsonc','/_headers','/play/missing','/Dungeon%20Crawler%20Carl.html']){
+  for(const path of ['/.env','/playtest/.env','/.env.dev','/playtest/.env.dev','/.cache/preview-password','/src/main.js','/wrangler.jsonc','/_headers','/play/missing','/Dungeon%20Crawler%20Carl.html']){
     const result=await visit.request.get(path)
     assert.equal(result.status(),404,path)
     assert.ok((await result.text()).includes('Wrong turn'),path)
@@ -68,10 +71,17 @@ try{
     await page.evaluate(()=>Promise.all([...document.images].map(img=>{img.loading='eager';return img.decode()})))
     await shot('home',true)
     await page.locator('nav a[href="#how-to-play"]').click()
-    for(const mode of ['touch','keys']){
+    for(const mode of ['touch','pad','keys']){
       await page.locator('button[data-mode='+mode+']').click()
       assert.equal(await control.getAttribute('data-mode'),mode)
       assert.equal(await page.locator('dd:visible').count(),9)
+      const button={keys:'K',pad:'B',touch:'Bomb'}[mode]
+      const bomb=await page.locator('dd:visible').nth(6).innerText()
+      assert.equal(bomb.replace(/\s+/g,' '),'Hold '+button+' to aim. Release to throw.')
+      if(mode==='pad'){
+        assert.equal(await page.locator('dd:visible').nth(1).innerText(),'Left stick or D-pad')
+        await control.screenshot({path:'.cache/screens/site-'+kind+'-controller.png'})
+      }
     }
     assert.ok(!urls.some(u=>u.pathname.startsWith('/play')))
     assert.equal(await page.locator('a[href*="/play"]').count(),0)
@@ -106,7 +116,7 @@ try{
       await page.touchscreen.tap(b.x+b.width*.22,b.y+b.height*.73)
       await waitStatus('Seattle')
       await page.locator('.tools [data-action=accept]').tap()
-      await waitStatus('The false sign')
+      await waitStatus('Da Tutorial Guild')
       assert.ok(await page.locator('#pad').isVisible())
       for(const action of ['jump','attack','attack','special'])await page.locator('#actions [data-action='+action+']').tap()
       assert.equal(await page.evaluate(()=>visualViewport.scale),1)
@@ -116,7 +126,7 @@ try{
       await page.keyboard.press('Enter')
       await waitStatus('Seattle')
       await page.keyboard.press('Enter')
-      await waitStatus('The false sign')
+      await waitStatus('Da Tutorial Guild')
       await page.keyboard.press('j')
       await shot('fight')
       await page.keyboard.press('Escape')
@@ -124,6 +134,41 @@ try{
     await waitStatus('^pause$')
     await page.goBack()
     await page.locator('nav').waitFor()
+    if(local){
+      await page.evaluate(()=>sessionStorage.removeItem('dcc.playtest'))
+      const downloads=()=>urls.filter(url=>url.pathname.endsWith('game.bin')).length
+      const previous=downloads()
+      await page.goto('/play/?pw=ignored&pw=again&from=dm#intro')
+      await page.locator('button[type=submit]:enabled').waitFor()
+      assert.equal(page.url(),base+'/play/?from=dm#intro')
+      assert.equal(await input.getAttribute('aria-invalid'),null)
+      assert.equal(await input.inputValue(),'')
+      await page.goto('/play/?from=dm#pw=%20&section=intro')
+      await page.waitForURL(base+'/play/?from=dm#section=intro')
+      assert.equal(await input.getAttribute('aria-invalid'),null)
+      await page.goto('/play/?from=dm#pw=expired')
+      await page.locator('[aria-invalid=true]').waitFor()
+      assert.equal(page.url(),base+'/play/?from=dm')
+      assert.equal(await input.inputValue(),'')
+      assert.equal(downloads(),previous)
+    }
+    // Exercise real links only with the auto-generated local preview password.
+    // Never put a configured or live password into a navigation URL or test log.
+    if(local&&!configured){
+      await page.goto('/')
+      // Cover a fresh load and a hash change on an already open form.
+      if(mobile)await page.goto('/play/')
+      await page.goto('/play/#pw='+encodeURIComponent(password))
+      await waitStatus('^title$')
+      assert.ok(page.url()===base+'/play/')
+      assert.ok(!urls.some(u=>u.href.includes(password)))
+      assert.ok(await page.evaluate(pw=>!JSON.stringify(sessionStorage).includes(pw),password))
+      await page.reload()
+      await waitStatus('^title$')
+      await page.goBack()
+      if(mobile)await page.goBack()
+      await page.locator('nav').waitFor()
+    }
     assert.ok(urls.every(u=>u.origin===base))
     assert.deepEqual(errors,[])
     await page.close()

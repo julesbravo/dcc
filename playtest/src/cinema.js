@@ -292,7 +292,7 @@ export function cinema(d,r){
   d.rect(0,0,640,8,'#070516')
   d.rect(0,352,640,8,'#070516')
   if(d.touch)d.talk('Tap to advance',17,26,16,'#ddd8ec','left')
-  else d.text('J  NEXT     ENTER  SKIP',619,23,7,'#ddd8ec','right')
+  else d.text(d.pad?'A  NEXT     B  SKIP':'J  NEXT     ENTER  SKIP',619,23,7,'#ddd8ec','right')
   if(line){
     const col=name==='Princess Donut'?gold:name==='System AI'?red:name==='Carl'?aqua:cream
     d.fade(0,268,640,88,'#09051a00','#09051aee')
