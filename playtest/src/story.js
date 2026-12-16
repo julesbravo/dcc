@@ -75,6 +75,7 @@ export const help=[
   ['SPACE','Jump over low attacks and traps.'],
   ['SPACE THEN J','A flying kick can bowl over a crowd.'],
   ['K','Hold to aim a bomb. Release to throw.'],
+  ['SPACE / J','Advance one line in a cutscene.'],
   ['ENTER','Start, select or skip a cutscene.'],
   ['ESC / P','Pause or resume.'],
   ['M / F','M toggles sound. F toggles fullscreen.']

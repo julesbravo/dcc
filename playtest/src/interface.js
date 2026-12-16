@@ -100,8 +100,9 @@ function helpPage(d,r){
   d.panel(76,29,488,298)
   d.text('HOW TO PLAY',320,56,17,gold)
   const lines=d.touch?touchHelp:d.pad?padHelp:help
+  const spacing=lines.length>9?21:23
   for(let n=0;n<lines.length;n++){
-    const [key,line]=lines[n],y=90+n*23
+    const [key,line]=lines[n],y=90+n*spacing
     if(!(n%2))d.rect(96,y-11,449,21,'#201c39')
     d.text(key,223,y+1,8,aqua,'right')
     d.talk(line,242,y,16,cream,'left',294)
