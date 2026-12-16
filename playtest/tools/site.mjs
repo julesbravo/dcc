@@ -1,9 +1,9 @@
 // Build only the public, static release. Never serve the source tree.
-import {mkdir,readFile,readdir,writeFile,lstat} from 'node:fs/promises'
+import {mkdir,readFile,readdir,writeFile,lstat,unlink} from 'node:fs/promises'
+import {createHash} from 'node:crypto'
 import {fileURLToPath} from 'node:url'
 import sharp from 'sharp'
 import {coverPath} from './art.mjs'
-import {buildPassword,protect} from './protect.mjs'
 
 process.chdir(fileURLToPath(new URL('..',import.meta.url)))
 const game=await readFile('../Dungeon Crawler Carl.html')
@@ -12,12 +12,7 @@ if(!game.includes('window.ART=')||!game.includes('id="touch"')||!game.includes('
 const fontDir='node_modules/@fontsource/'
 const files=new Map()
 const add=async(path,source)=>files.set(path,await readFile(source))
-const password=await buildPassword(process.env)
-const {release:metadata,body:encrypted}=await protect(game,password)
-const gate=(await readFile('site/unlock.html','utf8')).replace('@@release@@',JSON.stringify(metadata))
-files.set('play/index.html',Buffer.from(gate))
-files.set('play/game.bin',encrypted)
-for(const file of ['unlock.js','crypto.js'])await add('play/'+file,'site/'+file)
+files.set('play/index.html',game)
 for(const file of ['site.css','404.html','_headers'])await add(file,'site/'+file)
 const revision=process.env.CF_PAGES_COMMIT_SHA||process.env.GITHUB_SHA||''
 const release=/^[0-9a-f]{40}$/.test(revision)
@@ -41,7 +36,7 @@ for(const [name,sheet,i] of [['donut','court',6],['kick','strikes',6],['goblin',
 }
 for(const [name,body] of files){
   if(body.length>25*1024**2||body.includes('NGROK_AUTHTOKEN')||body.includes('.env.dev')||body.includes('ngrok-free.dev')
-    ||body.includes(password)||body.includes('window.ART='))
+    ||(name!=='play/index.html'&&body.includes('window.ART=')))
     throw Error('Unsafe or oversized output in '+name)
 }
 for(const dir of ['dist','dist/play']){
@@ -51,8 +46,11 @@ for(const dir of ['dist','dist/play']){
   for(const entry of await readdir(dir,{withFileTypes:true})){
     if(dir==='dist'&&entry.name==='play'&&entry.isDirectory())continue
     const path=(dir==='dist'?'':'play/')+entry.name
-    if(!entry.isFile()||!files.has(path)||(await lstat('dist/'+path)).nlink!==1)throw Error('Unexpected output '+path)
+    if(!entry.isFile()||(await lstat('dist/'+path)).nlink!==1)throw Error('Unexpected output '+path)
+    // A previous build may have staged the encrypted playtest in this directory.
+    if(['play/game.bin','play/crypto.js','play/unlock.js'].includes(path))await unlink('dist/'+path)
+    else if(!files.has(path))throw Error('Unexpected output '+path)
   }
 }
 for(const [name,body] of files)await writeFile('dist/'+name,body)
-console.log('Published files staged locally:',files.size,'• game SHA-256',metadata.sha256)
+console.log('Published files staged locally:',files.size,'• game SHA-256',createHash('sha256').update(game).digest('hex'))

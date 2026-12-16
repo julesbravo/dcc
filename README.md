@@ -6,9 +6,7 @@ You went outside to get the cat. Now you’re fighting goblins in your underwear
 
 An unofficial, single-player arcade game based on Matt Dinniman’s *Dungeon Crawler Carl*. Play Carl through a prologue and three stages with Princess Donut at your heels. The first floor has 22 encounters, three bosses and a dozen achievements. Expect strong language, pixel blood and Floor One spoilers.
 
-[Join the Discord for early access](https://discord.gg/ydv2H4cYEg) · [How to play](https://dcc.julesbravo.com/#how-to-play) · [Report a bug](https://github.com/julesbravo/dcc/issues) · [Contribute code or art](CONTRIBUTING.md) · [Credits and licensing](NOTICES.md)
-
-Accept the rules in DCC Arcade and type `?playtest` in **#playtesting**. After approval, Dyno sends the link and password by DM. Allow server DMs and check Message Requests. Please keep both private.
+[Play Now](https://dcc.julesbravo.com/play/) · [Join the Discord](https://discord.gg/ydv2H4cYEg) · [How to play](https://dcc.julesbravo.com/#how-to-play) · [Report a bug](https://github.com/julesbravo/dcc/issues) · [Contribute code or art](CONTRIBUTING.md) · [Credits and licensing](NOTICES.md)
 
 ## Run it locally
 
@@ -62,25 +60,13 @@ Run these commands from `playtest/`.
 | `node build.mjs --test` | Builds a separate local copy for the browser tests in `qa/` |
 | `node qa/gamepad.mjs` | Tests the Phaser plugin with a simulated controller in Chrome after the test build |
 
-The game uses Phaser and JavaScript. Most gameplay changes belong in [src](playtest/src). The [art packer](playtest/tools/art.mjs) processes the PNG sheets, and [the site builder](playtest/tools/site.mjs) stages only public assets. The game runs entirely in the browser and needs no API key or player account.
+The game uses Phaser and JavaScript. Most gameplay changes belong in [src](playtest/src). The [art packer](playtest/tools/art.mjs) processes the PNG sheets, and [the site builder](playtest/tools/site.mjs) stages only public assets. The homepage links to the standalone game at `/play/` so visitors download it only when they choose to play. The game runs entirely in the browser and needs no API key, password or player account.
 
 GitHub Actions tests pull requests and pushes to `main` with read-only access. Cloudflare Pages runs `npm test && npm run build:site` from `playtest/` and publishes only `dist/`. Pushes to `main` update production. Every other branch in this repository gets a preview on push, even before a pull request opens.
 
-To test a pull request, open the branch link in Cloudflare’s PR comment. It follows the latest successful build. Sign in through Cloudflare Access, then open `/play/` and use the usual playtest password. Keep passwords out of PRs and comments.
+To test a pull request, open the branch link in Cloudflare’s PR comment. It follows the latest successful build. Sign in through Cloudflare Access for the preview, then select **Play Now** on the homepage.
 
 Pull requests from forks run the GitHub checks without a Cloudflare preview. To host your own fork, change the project name, domain and project links.
-
-### Hosted playtest
-
-The site builder compresses and encrypts the game with a fresh AES-GCM key for each build. The password unlocks that key in the browser. Refreshing the tab keeps the current build unlocked using session storage. The source and offline build remain available to contributors.
-
-For an approved tester, send a private link like `https://dcc.julesbravo.com/play/#pw=YOUR_PASSWORD`. Replace the placeholder with the URL-encoded playtest password. Only `#pw=` triggers automatic unlock. The browser keeps the fragment out of the HTTP request, and the page clears the password from the address bar before checking it. Blank or incorrect passwords leave the form ready for manual entry.
-
-Anyone with the link can read and reuse the shared password. Keep it out of public channels, issues and pull requests.
-
-To use the shared password locally, copy [playtest/.env.sample](playtest/.env.sample) to `playtest/.env` if that file doesn't already exist. Set `PLAYTEST_PASSWORD` to at least 14 characters and run `npm run build:site` from `playtest/`. Local builds and browser tests for localhost and the official site read this Git-ignored file. An explicit environment variable takes priority. Without a configured password, local builds generate one in `playtest/.cache/preview-password`.
-
-Set `PLAYTEST_PASSWORD` to the same value of at least 14 characters in both the Production and Preview environments on Cloudflare Pages. Only push trusted code to this repository, since branch builds can read the preview secret. To rotate it, update both secrets, rebuild, verify access, then update the approval DM in Dyno and your local file. Previous builds retain their original access settings. Never commit the password.
 
 ## Optional writing reference
 

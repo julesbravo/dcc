@@ -2,50 +2,32 @@
 import {chromium,webkit} from 'playwright-core'
 import {createHash} from 'node:crypto'
 import {readFile,mkdir} from 'node:fs/promises'
-import {gunzipSync} from 'node:zlib'
-import {passwordKey} from '../site/crypto.js'
-import {configuredPassword} from '../tools/protect.mjs'
 import assert from 'node:assert/strict'
 
 const base=new URL(process.argv[2]||'http://127.0.0.1:8787/').origin
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex')
 const gameHash=sha(await readFile('../Dungeon Crawler Carl.html'))
-const local=['127.0.0.1','localhost','[::1]'].includes(new URL(base).hostname)
-const trusted=local||base==='https://dcc.julesbravo.com'
-const configured=trusted?await configuredPassword(process.env):process.env.PLAYTEST_PASSWORD?.trim()
-const password=configured||(local?(await readFile('.cache/preview-password','utf8')).trim():'')
 const invite='https://discord.gg/ydv2H4cYEg'
 const safari=process.env.BROWSER==='webkit'
 const browser=safari?await webkit.launch():await chromium.launch({channel:'chrome'})
 try{
   await mkdir('.cache/screens',{recursive:true})
   const visit=await browser.newContext({baseURL:base})
-  for(const path of ['/.env','/playtest/.env','/.env.dev','/playtest/.env.dev','/.cache/preview-password','/src/main.js','/wrangler.jsonc','/_headers','/play/missing','/Dungeon%20Crawler%20Carl.html']){
+  for(const path of [
+    '/.env','/playtest/.env','/.env.dev','/playtest/.env.dev','/.cache/preview-password',
+    '/src/main.js','/wrangler.jsonc','/_headers','/play/missing','/Dungeon%20Crawler%20Carl.html',
+    '/play/game.bin','/play/unlock.js','/play/crypto.js'
+  ]){
     const result=await visit.request.get(path)
     assert.equal(result.status(),404,path)
     assert.ok((await result.text()).includes('Wrong turn'),path)
   }
   const release=await visit.request.get('/play')
   assert.equal(release.url(),base+'/play/')
-  const html=await release.text()
-  assert.match(html,/type="password"/)
-  assert.doesNotMatch(html,/window\.ART=|id="touch"/)
-  if(password)assert.ok(!html.includes(password))
+  assert.equal(release.status(),200)
+  assert.equal(sha(await release.body()),gameHash)
   assert.match(release.headers()['cache-control'],/no-store/)
   assert.match(release.headers()['content-security-policy'],/frame-ancestors 'none'/)
-  const meta=JSON.parse(html.match(/data-release='([^']+)'/)[1])
-  assert.equal(meta.sha256,gameHash)
-  const encrypted=await (await visit.request.get('/play/game.bin')).body()
-  assert.equal(sha(encrypted),meta.encryptedSha256)
-  assert.ok(!encrypted.includes('window.ART='))
-  if(password){
-    const bytes=s=>Buffer.from(s,'base64')
-    const unwrap=await passwordKey(password,bytes(meta.salt))
-    const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(meta.wrapIV)},unwrap,bytes(meta.wrapped))
-    const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt'])
-    const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(meta.iv)},key,encrypted)
-    assert.equal(sha(gunzipSync(Buffer.from(data))),gameHash)
-  }
   await visit.close()
   for(const mobile of [false,true]){
     const kind=mobile?'mobile':'desktop'
@@ -84,27 +66,17 @@ try{
       }
     }
     assert.ok(!urls.some(u=>u.pathname.startsWith('/play')))
-    assert.equal(await page.locator('a[href*="/play"]').count(),0)
-    assert.equal(await page.locator('a[href="'+invite+'"]').count(),2)
-    assert.match(await page.locator('.launch a').innerText(),/join the discord\s+for early access/i)
-    await page.goto('/play/')
-    const input=page.getByLabel('Playtest password')
-    await input.waitFor()
-    await page.evaluate(()=>document.fonts.ready)
-    await shot('gate')
-    await input.fill('invalid-password')
-    await input.press('Enter')
-    await page.locator('[aria-invalid=true]').waitFor()
-    assert.equal(await page.locator('canvas').count(),0)
-    assert.ok(!urls.some(url=>url.pathname.endsWith('game.bin')||url.search.includes('invalid-password')))
-    assert.deepEqual(errors,[])
-    if(!password){
-      console.log(kind,'public checks passed. Set PLAYTEST_PASSWORD to test authenticated gameplay.')
-      await page.close()
-      continue
-    }
-    await input.fill(password)
-    await page.getByRole('button',{name:'Play Floor One'}).click()
+    const launch=page.locator('.launch')
+    const play=launch.getByRole('link',{name:'Play Now',exact:true})
+    const discord=launch.getByRole('link',{name:'Join the Discord'})
+    assert.equal(await launch.locator('a').first().getAttribute('href'),'/play/')
+    assert.equal(await discord.getAttribute('href'),invite)
+    assert.ok(await discord.isVisible())
+    assert.equal(await page.locator('.again').getAttribute('href'),'/play/')
+    assert.doesNotMatch(await page.locator('body').innerText(),/early access|\?playtest|password/i)
+    if(mobile)await play.tap()
+    else await play.click()
+    await page.waitForURL(base+'/play/')
     const waitStatus=pattern=>page.waitForFunction(p=>new RegExp(p,'i').test(document.getElementById('status')?.textContent),pattern)
     await waitStatus('^title$')
     assert.equal(await page.evaluate(()=>typeof window.cabinet),'undefined')
@@ -134,45 +106,18 @@ try{
     await waitStatus('^pause$')
     await page.goBack()
     await page.locator('nav').waitFor()
-    if(local){
-      await page.evaluate(()=>sessionStorage.removeItem('dcc.playtest'))
-      const downloads=()=>urls.filter(url=>url.pathname.endsWith('game.bin')).length
-      const previous=downloads()
-      await page.goto('/play/?pw=ignored&pw=again&from=dm#intro')
-      await page.locator('button[type=submit]:enabled').waitFor()
-      assert.equal(page.url(),base+'/play/?from=dm#intro')
-      assert.equal(await input.getAttribute('aria-invalid'),null)
-      assert.equal(await input.inputValue(),'')
-      await page.goto('/play/?from=dm#pw=%20&section=intro')
-      await page.waitForURL(base+'/play/?from=dm#section=intro')
-      assert.equal(await input.getAttribute('aria-invalid'),null)
+    if(!mobile){
+      // Legacy invites should launch directly without keeping a code in the address bar.
+      await page.goto('/play/?pw=ignored&from=dm#pw=expired&section=intro')
+      await waitStatus('^title$')
+      assert.equal(page.url(),base+'/play/?from=dm#section=intro')
       await page.goto('/play/?from=dm#pw=expired')
-      await page.locator('[aria-invalid=true]').waitFor()
-      assert.equal(page.url(),base+'/play/?from=dm')
-      assert.equal(await input.inputValue(),'')
-      assert.equal(downloads(),previous)
-    }
-    // Exercise real links only with the auto-generated local preview password.
-    // Never put a configured or live password into a navigation URL or test log.
-    if(local&&!configured){
-      await page.goto('/')
-      // Cover a fresh load and a hash change on an already open form.
-      if(mobile)await page.goto('/play/')
-      await page.goto('/play/#pw='+encodeURIComponent(password))
-      await waitStatus('^title$')
-      assert.ok(page.url()===base+'/play/')
-      assert.ok(!urls.some(u=>u.href.includes(password)))
-      assert.ok(await page.evaluate(pw=>!JSON.stringify(sessionStorage).includes(pw),password))
-      await page.reload()
-      await waitStatus('^title$')
-      await page.goBack()
-      if(mobile)await page.goBack()
-      await page.locator('nav').waitFor()
+      await page.waitForURL(base+'/play/?from=dm')
     }
     assert.ok(urls.every(u=>u.origin===base))
     assert.deepEqual(errors,[])
     await page.close()
     console.log(browser.browserType().name(),kind,'passed')
   }
-  console.log('Verified site, 404 handling and',password?'decrypted game':'encrypted release',gameHash)
+  console.log('Verified site, 404 handling and public game',gameHash)
 }finally{await browser.close()}
