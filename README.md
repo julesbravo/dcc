@@ -34,7 +34,7 @@ Connect a controller and press a button while the game has focus. The game uses 
 | Jump | Space | A | Jump |
 | Flying kick | Space then J | A then X | Slide from Jump to Attack |
 | Aim a bomb, release to throw | Hold K | Hold B | Hold Bomb |
-| Next line / skip scene | J / Enter | A / B | Tap scene / Skip |
+| Next line / skip scene | Space or J / Enter | A / B | Tap scene / Skip |
 | Pause or resume | Escape or P | Start / Menu | Pause / Resume |
 | Back | Escape | B | Back |
 | Retry after defeat | Enter or R | A on Retry Fight | Retry |

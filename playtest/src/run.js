@@ -117,7 +117,8 @@ export class Run {
     if(asset==='collapse'&&this.local>=.19&&this.local-dt<.19)this.sound('collapse')
     if(asset==='portal'&&this.local>=.12&&this.local-dt<.12)this.sound('portal')
     if(asset==='room'&&this.local>=1.3&&this.local-dt<1.3)this.sound('cat')
-    if(this.local>=this.beat[0]||(i.pressed.has('attack')&&this.local>.19)){
+    const next=i.pressed.has('jump')||i.pressed.has('attack')
+    if(this.local>=this.beat[0]||(next&&this.local>.19)){
       if(++this.shot===scenes[this.scene].length)this.nextScene()
       else this.beginShot()
     }

@@ -60,7 +60,7 @@ test('Carl plants alternating feet on the staircase and keeps moving downhill',(
   assert.equal(landings,14)
 })
 
-test('the intro can be paused, advanced one shot, and skipped into the prologue',()=>{
+test('the intro can be paused, advanced with J or Space, and skipped into the prologue',()=>{
   const r=fresh()
   press(r,'accept')
   assert.equal(r.scene,'snow')
@@ -72,6 +72,11 @@ test('the intro can be paused, advanced one shot, and skipped into the prologue'
   press(r,'accept')
   press(r,'attack')
   assert.equal(r.shot,1)
+  tick(r,15)
+  press(r,'jump')
+  assert.equal(r.shot,2)
+  tick(r,30,{jump:true})
+  assert.equal(r.shot,2,'holding Space should not advance another shot')
   press(r,'accept')
   assert.equal(r.screen,'play')
   assert.equal(r.stage,0)
