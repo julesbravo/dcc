@@ -29,8 +29,6 @@ async function main(action){
   for(let attempt=0;attempt<48;attempt++){
     const response=await fetch(origin+'/',{signal:AbortSignal.timeout(12000),redirect:'manual'}).catch(()=>null)
     if(response?.ok&&(await response.text()).includes('https://github.com/julesbravo/dcc/commit/'+head+'"')){
-      // Each build uses new encryption keys. QA checks both the release hash
-      // and the deployed ciphertext instead of comparing randomized files.
       node('qa/site.mjs',origin)
       console.log('Verified '+head.slice(0,7)+' at '+origin)
       return

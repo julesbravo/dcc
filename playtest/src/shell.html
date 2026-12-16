@@ -5,6 +5,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Dungeon Crawler Carl • Floor One</title>
 <link rel="icon" href="data:,">
+<script>
+// Keep old playtest invites safe to copy from the address bar.
+function clearInviteCode(){
+  const url=new URL(location.href)
+  const fragment=new URLSearchParams(url.hash.slice(1))
+  if(!url.searchParams.has('pw')&&!fragment.has('pw'))return
+  url.searchParams.delete('pw')
+  if(fragment.has('pw')){
+    fragment.delete('pw')
+    url.hash=fragment.toString()
+  }
+  history.replaceState(history.state,'',url)
+}
+if(location.protocol!=='file:'){
+  clearInviteCode()
+  addEventListener('hashchange',clearInviteCode)
+}
+</script>
 <style>
 @font-face{font-family:Arcade;src:url(data:font/woff2;base64,@@font@@) format('woff2');font-display:block}
 @font-face{font-family:Talk;src:url(data:font/woff2;base64,@@talk@@) format('woff2');font-display:block}

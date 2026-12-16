@@ -40,7 +40,6 @@
 
 .env
 .env.*
-!/playtest/.env.sample
 .dev.vars*
 *.pem
 *.key
