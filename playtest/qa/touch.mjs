@@ -140,6 +140,21 @@ try{
     assert.equal(await page.evaluate(()=>cabinet.run.battle.shots[0].tx),target.tx)
     await send('touchEnd')
     await clear()
+    // If the browser loses capture without a cancel, a subsequent pointer
+    // event with no buttons must cancel that contact, not arm a bomb throw.
+    await fight()
+    await send('touchStart',right,bomb)
+    await step(21)
+    await page.evaluate(()=>{
+      for(const id of cabinet.touch.fingers.keys())document.body.dispatchEvent(new PointerEvent('pointermove',{
+        pointerId:id,pointerType:'touch',bubbles:true,buttons:0
+      }))
+    })
+    await step(15)
+    await clear()
+    assert.equal((await state()).bombs,3)
+    assert.equal(await page.evaluate(()=>cabinet.run.battle.player.aim),null)
+    await send('touchEnd')
     await fight()
     await send('touchStart',right)
     await step(39)
@@ -155,6 +170,29 @@ try{
     await send('touchMove',{...right,x:right.x+150})
     assert.deepEqual((await state()).held,['right'])
     await send('touchCancel')
+    await clear()
+    // A release at the edge of the game can reach the document instead of
+    // the pad when pointer capture is interrupted by the browser.
+    await fight()
+    await page.evaluate(()=>{
+      const b=cabinet.run.battle
+      b.scroll=b.gate
+      b.player.x=612
+    })
+    await send('touchStart',right)
+    await step(2)
+    assert.deepEqual((await state()).held,['right'])
+    await page.evaluate(()=>{
+      const [id]=cabinet.touch.fingers.keys()
+      document.body.dispatchEvent(new PointerEvent('pointerup',{pointerId:id,pointerType:'touch',bubbles:true,buttons:0}))
+    })
+    await clear()
+    await send('touchEnd')
+    const left=await finger(1,'#pad',.15,.5)
+    await send('touchStart',left)
+    await step(3)
+    assert.ok(await page.evaluate(()=>cabinet.run.battle.player.x<612),'reverse away from the wall without pausing')
+    await send('touchEnd')
     await clear()
     await fight()
     await send('touchStart',right,jump)
