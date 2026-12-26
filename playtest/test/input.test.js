@@ -85,6 +85,30 @@ function withPad(){
   return {...bindings,pad,plugin,pads,run,poll,step}
 }
 
+test('keyboard and controller can reverse immediately at both map edges',()=>{
+  const {pad,keyboard,run,step}=withPad()
+  run.fight(0)
+  const b=run.battle,p=b.player
+  b.scroll=b.gate
+  p.x=612
+  keyboard.emit('keydown',{code:'ArrowRight'})
+  step(3)
+  assert.equal(p.x,612)
+  keyboard.emit('keyup',{code:'ArrowRight'})
+  keyboard.emit('keydown',{code:'ArrowLeft'})
+  step(3)
+  assert.ok(p.x<612)
+  keyboard.emit('keyup',{code:'ArrowLeft'})
+  p.x=28
+  pad.left=true
+  step(3)
+  assert.equal(p.x,28)
+  pad.left=false;pad.right=true
+  step(3)
+  assert.ok(p.x>28)
+  assert.equal(run.screen,'play')
+})
+
 test('controller stick ignores drift, moves once per menu tilt and steers diagonally in play',()=>{
   const {pad,run,step,controls}=withPad()
   pad.leftStick={x:.17,y:.19}

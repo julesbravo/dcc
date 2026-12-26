@@ -41,9 +41,18 @@ export class TouchControls {
     },true)
     root.addEventListener('pointerdown',e=>this.start(e))
     root.addEventListener('pointermove',e=>this.move(e))
+    // A browser edge gesture or interrupted pointer capture can deliver the
+    // release outside #touch. Watch the entire window so the old direction
+    // cannot stay held when a new thumb tries to steer away from a wall.
     for(const event of ['pointerup','pointercancel','lostpointercapture']){
-      root.addEventListener(event,e=>this.end(e.pointerId,event!=='pointerup'))
+      window.addEventListener(event,e=>this.end(e.pointerId,event!=='pointerup'),true)
     }
+    window.addEventListener('pointerout',e=>{
+      if(!e.relatedTarget)this.end(e.pointerId,true)
+    },true)
+    window.addEventListener('pointermove',e=>{
+      if(!e.buttons&&this.fingers.has(e.pointerId))this.end(e.pointerId,true)
+    },true)
     root.addEventListener('click',e=>{
       const button=e.target.closest('button')
       if(!button||button.hidden)return
@@ -59,6 +68,7 @@ export class TouchControls {
       else keys.edges.add(action==='accept'&&button===this.select&&this.screen==='story'?'attack':action)
     })
     window.addEventListener('resize',()=>this.reset())
+    window.addEventListener('blur',()=>this.reset())
     window.addEventListener('pagehide',()=>this.reset())
     document.addEventListener('visibilitychange',()=>{if(document.hidden)this.reset()})
   }
